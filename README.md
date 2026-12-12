@@ -1,5 +1,9 @@
 # NextClass
 
+[![최신 버전](https://img.shields.io/github/v/release/juzack/NextClass?label=%EB%B2%84%EC%A0%84)](https://github.com/juzack/NextClass/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![안내 페이지](https://img.shields.io/badge/%EC%95%88%EB%82%B4%20%ED%8E%98%EC%9D%B4%EC%A7%80-GitHub%20Pages-222222?logo=github)](https://juzack.github.io/NextClass/)
+
 <b>진급 반편성 도우미</b>
 
 [![NextClass 안내 페이지 — 눌러서 열기](dist/docs/images/guide-preview.jpg)](https://juzack.github.io/NextClass/)
