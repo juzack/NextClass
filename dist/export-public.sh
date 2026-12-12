@@ -28,8 +28,12 @@ BAD=0
 if find "$OUT" \( -name '*.gsheet' -o -name '.clasp.json' -o -name '.clasprc.json' \) | grep -q .; then
   echo "올리면 안 되는 파일이 있습니다:"; find "$OUT" \( -name '*.gsheet' -o -name '.clasp.json' -o -name '.clasprc.json' \); BAD=1
 fi
-if grep -rIlE '[A-Za-z0-9._%+-]+@(gmail|naver|daum|hanmail|kakao)\.|[A-Za-z0-9]+@[a-z0-9-]+\.(go|es|ms|hs|sen|jbe)\.kr' "$OUT"; then
-  echo "↑ 이메일 주소가 들어 있는 파일입니다."; BAD=1
+# 모든 도메인의 이메일을 잡는다. 공개 문의 이메일은 사용자 결정(2026-12-13)으로 안내 페이지에만 허용한다.
+CONTACT='juzack@jbedu\.kr'
+EMAILS="$(grep -rIoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}' "$OUT" | grep -vE '@(users\.noreply\.github\.com|example\.(com|org))$' \
+  | grep -vE "^$OUT/dist/guide/index\.html:$CONTACT\$" || true)"
+if [ -n "$EMAILS" ]; then
+  echo "$EMAILS"; echo "↑ 이메일 주소입니다."; BAD=1
 fi
 # 사본 만들기 링크(/d/<ID>/copy)는 공개용이므로 허용하고, 그 밖의 문서·스크립트 ID만 잡는다
 IDS="$(grep -rIoE '/d/1[A-Za-z0-9_-]{40,}(/[a-z]+)?|"scriptId": *"1[A-Za-z0-9_-]{40,}' "$OUT" | grep -v '/copy$' || true)"

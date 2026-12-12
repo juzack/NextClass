@@ -24,14 +24,14 @@ h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;color:var(--navy)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) h2{color:#9cc3ea}}
 .band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.lead{font-size:17px;color:var(--mute);max-width:64ch;margin:12px 0 0}
+.lead{font-size:17px;color:var(--mute);margin:12px 0 0}
 
 /* 첫 화면 */
 .hero{background:var(--navy);color:#fff}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
 .hero h1{font-size:clamp(36px,5vw,52px);font-weight:900;line-height:1.05}
 .hero .kicker{font-size:clamp(18px,2.2vw,24px);font-weight:700;color:#fff;margin:6px 0 0}
-.hero p{color:#d7e5f4;font-size:17px;margin:16px 0 0;max-width:40ch}
+.hero p{color:#d7e5f4;font-size:17px;margin:16px 0 0}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;font:700 16px "Noto Sans KR",sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
 .btn.main{background:var(--brick);color:#fff}
@@ -123,7 +123,7 @@ h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;color:var(--navy)}
 .shots [role=tab][aria-selected=true]{background:var(--navy);color:#fff}
 .shots [role=tab]:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
 .shot{margin:0;padding-top:16px}
-.shot figcaption{color:var(--mute);font-size:15px;margin-bottom:12px;max-width:80ch}
+.shot figcaption{color:var(--mute);font-size:15px;margin-bottom:12px}
 .shot figcaption b{color:var(--ink)}
 .shot a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 6px 24px rgb(0 0 0 / .08)}
 .shot img{display:block;width:100%;height:auto}
@@ -147,7 +147,7 @@ h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;color:var(--navy)}
 .auth img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgb(0 0 0 / .08)}
 .auth img.narrow{max-width:420px}
 .auth table{margin-top:10px;font-size:14px}
-.calm{margin-top:20px;padding:14px 18px;border-left:5px solid var(--ok);background:var(--okBg);border-radius:6px;max-width:80ch}
+.calm{margin-top:20px;padding:14px 18px;border-left:5px solid var(--ok);background:var(--okBg);border-radius:6px}
 @media(max-width:800px){.auth li{grid-template-columns:minmax(0,1fr)}}
 
 /* 메뉴 */
@@ -171,7 +171,12 @@ summary{cursor:pointer;font-weight:700;font-size:17px;min-height:30px}
 summary:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
 details p{margin:8px 0 0;color:var(--mute)}
 .faq{margin-top:18px;max-width:860px}
-footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+/* 맨 아래: 저장소 안내 + 바닥글 (MoaFolio와 같은 짜임) */
+#readme{background:var(--navy);color:#d7e5f4;text-align:center}
+#readme h2{color:#fff}
+#readme .cta{justify-content:center}
+#readme small{display:block;margin-top:28px;font-size:14px;color:#a9c3de}
+#readme small a{color:#d7e5f4}
 
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.steps,.sheetlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.steps li.wide{grid-column:auto}.why,.steps,.rules,.sheetlist,.plist{grid-template-columns:minmax(0,1fr)}.chip{width:28px;height:28px;font-size:12px}.classes{gap:6px}.cls{padding:8px}
@@ -353,16 +358,15 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div>
 </section>
 
-<section class="band" id="readme">
+<footer class="band end" id="readme">
   <div class="wrap">
-    <h2>GitHub 저장소</h2>
-    <p class="lead">프로그램 원본, 설치 방법, 탭별 자세한 사용법, 바뀐 내용(CHANGELOG)은 GitHub 저장소에 있습니다.</p>
-    <a class="ghlink" href="https://github.com/juzack/NextClass" target="_blank" rel="noopener">GitHub에서 README 보기</a>
+    <h2>지금 시작해 보세요</h2>
+    <div class="cta">
+      <a class="btn main" href="https://docs.google.com/spreadsheets/d/1nYnsg4j5DRVtyoqkfCe4c1dauG4gjwM8zRopIgnOUb0/copy">내 드라이브에 사본 만들기</a>
+      <a class="btn sub" href="https://github.com/juzack/NextClass/blob/main/dist/docs/%EC%8B%9C%ED%8A%B8%EB%B3%84_%EC%82%AC%EC%9A%A9%EB%B2%95.md" target="_blank" rel="noopener">사용 설명서</a>
+    </div>
+    <small>NextClass · MIT 라이선스 · <a href="https://github.com/juzack/NextClass" target="_blank" rel="noopener">GitHub 저장소</a> · <a href="mailto:juzack@jbedu.kr">juzack@jbedu.kr</a></small>
   </div>
-</section>
-
-<footer class="band">
-  <div class="wrap">NextClass 진급 반편성 도우미 · 구글 시트와 Apps Script로 동작합니다.</div>
 </footer>
 
 <script>
