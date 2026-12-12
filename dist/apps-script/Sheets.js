@@ -1190,11 +1190,28 @@ function rbEnsureRoster_(ss, cfg) {
   });
   if (sh.getLastRow() > 1) {
     sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).setVerticalAlignment('middle');
+    rbClearInheritedHeadColor_(sh);
     sh.getRange(2, header['학생ID'], sh.getLastRow() - 1, 1).setBackground('#f3f3f3');
     sh.getRange(2, header['배정반'], sh.getLastRow() - 1, 1).setBackground('#e2f0d9');
     sh.getRange(2, header['새번호'], sh.getLastRow() - 1, 1).setBackground('#e2f0d9');
   }
   return sh;
+}
+
+/** 예전 시트: 명단 줄이 제목 줄의 파란 배경(RB.HEAD_COLOR)을 물려받은 칸만 배경을 지운다(사용자가 칠한 다른 색은 둔다). */
+function rbClearInheritedHeadColor_(sh) {
+  var last = sh.getLastRow(), width = sh.getLastColumn();
+  if (last < 2 || !width) return 0;
+  var rng = sh.getRange(2, 1, last - 1, width);
+  var bgs = rng.getBackgrounds(), head = String(RB.HEAD_COLOR).toLowerCase(), n = 0;
+  var out = bgs.map(function (row) {
+    return row.map(function (c) {
+      if (String(c).toLowerCase() === head) { n++; return null; }
+      return c === '#ffffff' ? null : c;
+    });
+  });
+  if (n) rng.setBackgrounds(out);
+  return n;
 }
 
 /* 학생명단 제목 줄 색: 누가 채우는 열인지 */
@@ -1350,6 +1367,8 @@ function rbResizeRoster_(sh, cfg) {
     if (add <= 0) continue;
     if (afterRow === 1 && last > 1) afterRow = last;
     sh.insertRowsAfter(afterRow, add);
+    // 새 줄은 위 줄(빈 명단이면 제목 줄) 배경을 물려받으므로 지운다. 학생ID·배정반 색은 rbEnsureRoster_가 다시 칠함
+    sh.getRange(afterRow + 1, 1, add, sh.getMaxColumns()).setBackground(null);
     var start = afterRow + 1, values = [], formulas = [];
     for (var n = maxNo + 1; n <= cfg.rowsPerClass; n++) {
       values.push([c, n]);
