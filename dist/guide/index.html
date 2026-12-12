@@ -121,6 +121,10 @@ h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;color:var(--navy)}
 .shot img{display:block;width:100%;height:auto}
 .shot .hint{font-size:13px;color:var(--mute);margin-top:8px}
 
+/* GitHub 링크 */
+.ghlink{display:inline-block;margin-top:14px;padding:10px 16px;border-radius:8px;background:var(--navy);color:#fff;font-weight:700;text-decoration:none}
+.ghlink:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+
 /* 메뉴 */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin-top:24px;font-size:15px}
@@ -302,8 +306,16 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div>
 </section>
 
+<section class="band" id="readme">
+  <div class="wrap">
+    <h2>GitHub 저장소</h2>
+    <p class="lead">프로그램 원본, 설치 방법, 탭별 자세한 사용법, 바뀐 내용(CHANGELOG)은 GitHub 저장소에 있습니다.</p>
+    <a class="ghlink" href="https://github.com/juzack/NextClass" target="_blank" rel="noopener">GitHub에서 README 보기</a>
+  </div>
+</section>
+
 <footer class="band">
-  <div class="wrap">NextClass 진급 반편성 도우미 · 구글 시트와 Apps Script로 동작합니다. 사용 중 문제가 생기면 시트를 공유해 준 업무 담당자에게 문의하세요.</div>
+  <div class="wrap">NextClass 진급 반편성 도우미 · 구글 시트와 Apps Script로 동작합니다.</div>
 </footer>
 
 <script>
@@ -429,5 +441,6 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   });
 })();
 </script>
+
 </body>
 </html>
