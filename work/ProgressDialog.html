@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 4px 6px; font-family: Arial, 'Malgun Gothic', sans-serif; font-size: 13px; color: #202124; }
+  #bar { height: 8px; background: #e8eaed; border-radius: 4px; overflow: hidden; margin: 4px 0 10px; }
+  #fill { height: 100%; width: 0; background: #1f4e79; transition: width .3s; }
+  ol { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 8px; padding: 5px 4px; border-bottom: 1px solid #f1f3f4; color: #80868b; }
+  li .ic { width: 18px; text-align: center; font-weight: bold; }
+  li.run { color: #1f4e79; font-weight: bold; background: #deeaf6; }
+  li.done { color: #202124; }
+  li.done .ic { color: #188038; }
+  li.fail { color: #c5221f; }
+  li .sub { font-weight: normal; color: #5f6368; font-size: 12px; margin-left: auto; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #9fb4cc; border-top-color: #1f4e79; border-radius: 50%; animation: s 0.8s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  #msg { margin-top: 10px; padding: 8px 10px; border-radius: 6px; white-space: pre-line; display: none; line-height: 1.5; }
+  #msg.info { display: block; background: #deeaf6; color: #1f4e79; }
+  #msg.ok { display: block; background: #e6f4ea; color: #137333; }
+  #msg.warn { display: block; background: #fef7e0; color: #7a4f01; }
+  #msg.err { display: block; background: #fce8e6; color: #a50e0e; }
+  #btns { margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end; }
+  button { font-size: 13px; padding: 6px 14px; border-radius: 4px; border: 1px solid #b0bccb; background: #fff; cursor: pointer; }
+  button.primary { background: #1f4e79; color: #fff; border-color: #1f4e79; font-weight: bold; }
+  button.danger { background: #c5221f; color: #fff; border-color: #c5221f; }
+  #hint { font-size: 12px; color: #5f6368; margin-top: 6px; }
+</style>
+</head>
+<body>
+<div id="bar"><div id="fill"></div></div>
+<ol id="list"></ol>
+<div id="msg"></div>
+<div id="btns"></div>
+<div id="hint">창을 닫지 말고 기다려 주세요. 끝나면 이 창에 결과가 나옵니다.</div>
+<script>
+var MODE = '<?= mode ?>';
+var SETUP = <?!= setupSteps ?>;
+var steps = MODE === 'setup' ? SETUP.slice() : ['설정 확인', '입력 확인', '배정 계산 (10~40초)', '반별현황·새반명단·배정점검 만들기'];
+var notes = [];
+var started = Date.now();
+
+function el(id) { return document.getElementById(id); }
+function render() {
+  el('list').innerHTML = steps.map(function (t, i) {
+    return '<li id="s' + i + '"><span class="ic">' + (i + 1) + '</span><span>' + t + '</span><span class="sub" id="sub' + i + '"></span></li>';
+  }).join('');
+}
+function mark(i, state, sub) {
+  var li = el('s' + i); if (!li) return;
+  li.className = state;
+  li.querySelector('.ic').innerHTML = state === 'run' ? '<span class="spin"></span>' : state === 'done' ? '✓' : state === 'fail' ? '✕' : String(i + 1);
+  if (sub !== undefined) el('sub' + i).textContent = sub;
+  var done = document.querySelectorAll('li.done').length;
+  el('fill').style.width = Math.round(done / steps.length * 100) + '%';
+}
+function message(kind, text) { var m = el('msg'); m.className = kind; m.textContent = text; }
+function buttons(list) {
+  var b = el('btns'); b.innerHTML = '';
+  list.forEach(function (x) {
+    var btn = document.createElement('button');
+    btn.textContent = x.label; if (x.cls) btn.className = x.cls;
+    btn.onclick = function () { b.innerHTML = ''; x.fn(); };
+    b.appendChild(btn);
+  });
+}
+function finished(kind, text, label) {
+  el('hint').style.display = 'none';
+  message(kind, text);
+  buttons([{ label: label || '닫기', cls: 'primary', fn: function () { google.script.host.close(); } }]);
+}
+function call(fn, args, ok) {
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function (e) {
+    var cur = document.querySelector('li.run'); if (cur) { cur.className = 'fail'; cur.querySelector('.ic').textContent = '✕'; }
+    finished('err', '오류로 멈췄습니다.\n' + (e && e.message ? e.message : e) + '\n\n다시 실행해도 같은 오류가 나면 이 내용을 알려 주세요.');
+  });
+  r[fn].apply(r, args);
+}
+
+/* ── ① 초기 설정: 단계 n(1부터)을 차례로. onDone이 있으면 자동 배정 안에서 실행 중 ── */
+function runSetup(n, confirmed, onDone, row) {
+  if (n > SETUP.length) { if (onDone) onDone(); else setupDone(); return; }
+  if (row === undefined) mark(n - 1, 'run'); else mark(row, 'run', '초기 설정 ' + n + '/' + SETUP.length + ': ' + SETUP[n - 1]);
+  call('rbSetupStep', [n, !!confirmed], function (r) {
+    if (r && r.confirm) {
+      message('warn', r.confirm);
+      buttons([
+        { label: '아니요, 멈추기', fn: function () { mark(row === undefined ? n - 1 : row, 'fail'); finished('err', '체크박스 열을 지우지 않고 초기 설정을 멈췄습니다.\n이름만 바꾸려면 [설정] ②-1 표에서 같은 줄의 이름만 고친 뒤 다시 실행하세요.'); } },
+        { label: '예, 지우고 계속', cls: 'danger', fn: function () { message('', ''); runSetup(n, true, onDone, row); } }
+      ]);
+      return;
+    }
+    if (!r || !r.ok) { mark(row === undefined ? n - 1 : row, 'fail'); finished('err', (r && r.msg) || '초기 설정을 멈췄습니다.'); return; }
+    notes = notes.concat(r.notes || []);
+    if (row === undefined) mark(n - 1, 'done');
+    runSetup(n + 1, false, onDone, row);
+  });
+}
+function setupDone() {
+  var text = '✅ 초기 설정 완료 (' + Math.round((Date.now() - started) / 1000) + '초)\n학생명단에 이름과 특성을 입력하세요.';
+  if (notes.length) text += '\n\n' + notes.map(function (x) { return '· ' + x; }).join('\n');
+  finished('ok', text, '학생명단으로');
+}
+
+/* ── ② 자동 배정 ── */
+function runAssign() {
+  mark(0, 'run');
+  call('rbAssignPrecheck', [], function (r) {
+    if (r.needSetup) {
+      mark(0, 'run', '설정이 바뀌어 초기 설정부터 적용');
+      runSetup(1, false, function () { mark(0, 'done', '초기 설정 적용함'); precheck(); }, 0);
+      return;
+    }
+    mark(0, 'done', '바뀐 것 없음');
+    afterPrecheck(r);
+  });
+}
+function precheck() { call('rbAssignPrecheck', [], function (r) { if (r.needSetup) { finished('err', '초기 설정을 적용하지 못했습니다. [반편성] → ① 초기 설정을 직접 실행하세요.'); return; } afterPrecheck(r); }); }
+function afterPrecheck(r) {
+  mark(1, 'run');
+  if (r.error) { mark(1, 'fail'); finished('err', r.error, '닫고 배정점검 보기'); return; }
+  mark(1, 'done', r.n + '명 → ' + r.k + '개 반');
+  if (r.already) {
+    message('warn', '이미 배정반이 입력된 학생이 ' + r.already + '명 있습니다.\n덮어쓰고 새로 배정할까요? (고정반은 그대로 지킵니다. 이전 배정은 [되돌리기]로 복원할 수 있습니다)');
+    buttons([
+      { label: '취소', fn: function () { google.script.host.close(); } },
+      { label: '덮어쓰고 배정', cls: 'primary', fn: function () { message('', ''); compute(); } }
+    ]);
+    return;
+  }
+  compute();
+}
+function compute() {
+  mark(2, 'run');
+  var t0 = Date.now();
+  var timer = setInterval(function () { el('sub2').textContent = Math.round((Date.now() - t0) / 1000) + '초'; }, 1000);
+  call('rbAssignCompute', [], function (r) {
+    clearInterval(timer);
+    mark(2, 'done', Math.round((Date.now() - t0) / 1000) + '초');
+    mark(3, 'run');
+    call('rbAssignFinish', [r.violations, (Date.now() - started) / 1000], function (f) {
+      mark(3, 'done');
+      finished(f.warn ? 'warn' : 'ok', (f.warn ? '⚠ ' : '✅ ') + f.msg, '반별현황 보기');
+    });
+  });
+}
+
+render();
+if (MODE === 'setup') runSetup(1, false); else runAssign();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# dist/guide/ (소개·사용 안내 페이지)를 GitHub Pages로 공개한다.
+# 저장소 Settings → Pages → Source를 "GitHub Actions"로 바꾼 뒤 main에 push하면 배포된다.
+name: 안내 페이지 배포
+on:
+  push:
+    branches: [main]
+    paths: ['dist/guide/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/guide
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font: 13px Arial, sans-serif; color: #202124; margin: 0; padding: 14px 16px; }
+      p { margin: 0 0 8px; }
+      .hint { color: #5f6368; font-size: 12px; }
+      .drop { border: 2px dashed #9aa0a6; border-radius: 6px; padding: 18px; text-align: center; margin: 10px 0; cursor: pointer; }
+      .drop.over { border-color: #1a73e8; background: #e8f0fe; }
+      .files { max-height: 170px; overflow-y: auto; border: 1px solid #dadce0; border-radius: 4px; margin: 8px 0; }
+      .file { display: flex; gap: 8px; padding: 5px 8px; border-bottom: 1px solid #eee; }
+      .file:last-child { border-bottom: 0; }
+      .file .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .file .st { white-space: nowrap; color: #5f6368; }
+      .file .st.ok { color: #188038; }
+      .file .st.bad { color: #b3261e; }
+      .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+      button { font: inherit; padding: 7px 14px; border-radius: 4px; cursor: pointer; }
+      button:disabled { opacity: .5; cursor: default; }
+      .primary { color: #fff; background: #1a73e8; border: 1px solid #1a73e8; }
+      .secondary { background: #fff; border: 1px solid #c7c7c7; }
+      .result { white-space: pre-wrap; background: #f1f3f4; border-radius: 4px; padding: 8px; margin-top: 8px; }
+      .hidden { display: none; }
+      .format { background: #e8f0fe; border-left: 4px solid #1f4e79; border-radius: 4px; padding: 8px 10px; margin-bottom: 10px; }
+      .format strong { display: block; color: #1f4e79; margin-bottom: 2px; }
+      .format span { display: block; font-size: 12px; color: #3c4043; }
+      .steps { border: 1px solid #dadce0; border-radius: 4px; padding: 8px 10px; margin-top: 8px; }
+      .step { display: flex; align-items: center; gap: 8px; padding: 3px 0; color: #5f6368; }
+      .step.active { color: #1a73e8; font-weight: bold; }
+      .step.done { color: #188038; }
+      .step.fail { color: #b3261e; }
+      .step .ic { width: 16px; height: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+      .step .lb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .step .tm { margin-left: auto; font-weight: normal; color: #5f6368; font-size: 12px; }
+      .spin { width: 12px; height: 12px; border: 2px solid #c6dafc; border-top-color: #1a73e8; border-radius: 50%; animation: rot .8s linear infinite; }
+      @keyframes rot { to { transform: rotate(360deg); } }
+      .bar { height: 4px; background: #e8eaed; border-radius: 2px; overflow: hidden; margin-top: 6px; position: relative; }
+      .bar .fill { height: 100%; background: #1a73e8; width: 0; transition: width .3s; }
+      .bar.indet .fill { width: 30%; position: absolute; animation: slide 1.2s ease-in-out infinite; }
+      @keyframes slide { from { left: -30%; } to { left: 100%; } }
+    </style>
+  </head>
+  <body>
+    <div class="format">
+      <strong>전북 「친절한 통지표」 엑셀 양식 전용</strong>
+      <span>[기본정보] J8칸 = 반 번호 · [학생명단] 3행부터 A 번호, B 이름, C~H 국어·수학·영어 점수와 성취도</span>
+      <span>다른 양식이나 열 위치를 바꾼 파일은 읽지 못하거나 점수가 틀리게 들어갑니다.</span>
+    </div>
+    <p>반별 통지표 파일(.xlsm / .xlsx)을 <b>여러 개 한꺼번에</b> 고르세요. 파일은 드라이브에 저장되지 않고 이 시트에서 바로 읽습니다.</p>
+    <p class="hint">학생명단의 <b>빈 이름 칸은 통지표에서 자동으로 채우고</b>, 점수와 학업성취를 넣습니다. <b>통지표에는 성별이 없으므로 가져온 뒤 학생명단의 노란 칸(성별)을 직접 입력하세요.</b></p>
+    <p class="hint">일부 반만 먼저 올려도 됩니다. 나중에 다른 반 파일을 올리면 앞서 올린 반과 합쳐 학년 전체 순위(상위%, 학업성취)를 다시 계산합니다. 같은 반을 다시 올리면 그 반만 새 파일로 바뀝니다.</p>
+    <p class="hint">반 번호는 J8칸에서 읽고, 비어 있으면 파일 이름의 "3반" 같은 표시를 씁니다. 반 수·인원이 설정보다 많으면 명단 칸을 자동으로 늘립니다.</p>
+    <div id="drop" class="drop" tabindex="0" role="button">여기를 눌러 파일 선택 (또는 파일을 끌어다 놓기)</div>
+    <input id="picker" type="file" accept=".xlsx,.xlsm" multiple class="hidden">
+    <div id="files" class="files hidden"></div>
+    <div id="steps" class="steps hidden">
+      <div class="step" id="step1"><span class="ic">○</span><span class="lb">① 파일 읽기</span><span class="tm"></span></div>
+      <div class="step" id="step2"><span class="ic">○</span><span class="lb">② 학생명단·원자료에 반영 (학년 순위 계산)</span><span class="tm"></span></div>
+      <div class="step" id="step3"><span class="ic">○</span><span class="lb">③ 반별현황·새반명단·배정점검 새로고침</span><span class="tm"></span></div>
+      <div id="bar" class="bar"><div class="fill"></div></div>
+    </div>
+    <div id="result" class="result hidden"></div>
+    <div class="actions">
+      <button id="clear" type="button" class="secondary">목록 비우기</button>
+      <button id="start" type="button" class="primary" disabled>가져오기</button>
+      <button id="close" type="button" class="secondary">닫기</button>
+    </div>
+    <script>
+      var chosen = [];
+      var busy = false;
+      var MAX_BYTES = 20 * 1024 * 1024;
+
+      function byId(id) { return document.getElementById(id); }
+
+      function addFiles(list) {
+        for (var i = 0; i < list.length; i++) {
+          var f = list[i];
+          var dup = chosen.some(function (c) { return c.file.name === f.name && c.file.size === f.size; });
+          if (!dup) chosen.push({ file: f, status: '대기', cls: '' });
+        }
+        render();
+      }
+
+      function render() {
+        var box = byId('files');
+        box.innerHTML = '';
+        box.className = chosen.length ? 'files' : 'files hidden';
+        chosen.forEach(function (c) {
+          var row = document.createElement('div');
+          row.className = 'file';
+          var name = document.createElement('span');
+          name.className = 'name';
+          name.textContent = c.file.name + ' (' + Math.round(c.file.size / 1024) + 'KB)';
+          name.title = c.file.name;
+          var st = document.createElement('span');
+          st.className = 'st ' + c.cls;
+          st.textContent = c.status;
+          row.appendChild(name);
+          row.appendChild(st);
+          box.appendChild(row);
+        });
+        byId('start').disabled = busy || !chosen.length;
+        byId('clear').disabled = busy;
+      }
+
+      function readBase64(file) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onload = function () { resolve(String(reader.result).split(',')[1] || ''); };
+          reader.onerror = function () { reject(new Error('파일을 읽지 못했습니다.')); };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function callServer(fn, args) {
+        return new Promise(function (resolve, reject) {
+          var runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+          runner[fn].apply(runner, args);
+        });
+      }
+
+      /* 진행 단계 표시: 단계마다 회전 아이콘과 경과 시간(초)을 보여 준다 */
+      var stepTimer = null, stepStart = 0, curStep = 0;
+      function setStep(n, state, label) {
+        var el = byId('step' + n);
+        el.className = 'step ' + (state || '');
+        var ic = el.querySelector('.ic');
+        ic.innerHTML = state === 'active' ? '<span class="spin"></span>' : state === 'done' ? '✓' : state === 'fail' ? '✗' : '○';
+        if (label) el.querySelector('.lb').textContent = label;
+      }
+      function beginStep(n, label) {
+        if (curStep) endStep(curStep, 'done');
+        curStep = n;
+        setStep(n, 'active', label);
+        stepStart = Date.now();
+        var tm = byId('step' + n).querySelector('.tm');
+        tm.textContent = '0초';
+        clearInterval(stepTimer);
+        stepTimer = setInterval(function () { tm.textContent = Math.floor((Date.now() - stepStart) / 1000) + '초'; }, 1000);
+        byId('bar').className = n === 1 ? 'bar' : 'bar indet';
+      }
+      function endStep(n, state) {
+        clearInterval(stepTimer);
+        var tm = byId('step' + n).querySelector('.tm');
+        tm.textContent = Math.max(0, Math.round((Date.now() - stepStart) / 1000)) + '초';
+        setStep(n, state);
+        if (curStep === n) curStep = 0;
+      }
+      function setBar(ratio) {
+        var bar = byId('bar');
+        bar.className = 'bar';
+        bar.querySelector('.fill').style.width = Math.round(ratio * 100) + '%';
+      }
+      function resetSteps() {
+        clearInterval(stepTimer); curStep = 0;
+        [1, 2, 3].forEach(function (n) { setStep(n, ''); byId('step' + n).querySelector('.tm').textContent = ''; });
+        setStep(1, '', '① 파일 읽기');
+        setBar(0);
+        byId('steps').className = 'steps';
+      }
+
+      function start() {
+        if (busy || !chosen.length) return;
+        busy = true;
+        byId('result').className = 'result hidden';
+        render();
+        resetSteps();
+        var results = [];
+        var chain = Promise.resolve();
+        var total = chosen.length, doneFiles = 0;
+        beginStep(1, '① 파일 읽기 (0/' + total + ')');
+        chosen.forEach(function (c) {
+          chain = chain.then(function () {
+            setStep(1, 'active', '① 파일 읽기 (' + (doneFiles + 1) + '/' + total + ') ' + c.file.name);
+          }).then(function () {
+            if (c.file.size > MAX_BYTES) {
+              c.status = '너무 큼(20MB 초과)'; c.cls = 'bad'; render();
+              results.push({ ok: false, name: c.file.name, msg: '파일이 너무 큽니다(20MB 초과).' });
+              doneFiles++; setBar(doneFiles / total);
+              return;
+            }
+            c.status = '읽는 중…'; c.cls = ''; render();
+            return readBase64(c.file).then(function (b64) {
+              return callServer('rbParseUploadedReport', [c.file.name, b64]);
+            }).then(function (r) {
+              results.push(r);
+              c.status = r.ok ? (r.cls + '반 ' + r.recs.length + '명') : r.msg;
+              c.cls = r.ok ? 'ok' : 'bad';
+              render();
+            }, function (err) {
+              results.push({ ok: false, name: c.file.name, msg: String(err && err.message || err) });
+              c.status = '실패'; c.cls = 'bad'; render();
+            }).then(function () {
+              doneFiles++;
+              setBar(doneFiles / total);
+            });
+          });
+        });
+        var finished = null;
+        chain.then(function () {
+          setStep(1, 'active', '① 파일 읽기 (' + total + '/' + total + ')');
+          beginStep(2);
+          return callServer('rbFinishUploadedReports', [results, { deferRefresh: true }]);
+        }).then(function (res) {
+          finished = res;
+          if (!res.ok) { endStep(2, 'fail'); return; }
+          beginStep(3);
+          return callServer('rbRefreshAfterUpload', []).then(function () { endStep(3, 'done'); }, function (err) {
+            endStep(3, 'fail');
+            res.msg += '\n\n현황 새로고침 실패: ' + String(err && err.message || err) + '\n→ [반편성] ④ 새로고침을 눌러 주세요.';
+          });
+        }).then(function () {
+          setBar(1);
+          var res = finished || { ok: false, msg: '' };
+          showResult((res.ok ? '가져오기 완료\n' : '반영하지 못했습니다\n') + res.msg);
+        }, function (err) {
+          if (curStep) endStep(curStep, 'fail');
+          showResult('오류: ' + String(err && err.message || err));
+        }).then(function () {
+          busy = false;
+          render();
+        });
+      }
+
+      function showResult(text) {
+        var r = byId('result');
+        r.textContent = text;
+        r.className = 'result';
+      }
+
+      byId('drop').addEventListener('click', function () { if (!busy) byId('picker').click(); });
+      byId('drop').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!busy) byId('picker').click(); } });
+      byId('picker').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+      ['dragenter', 'dragover'].forEach(function (t) {
+        byId('drop').addEventListener(t, function (e) { e.preventDefault(); byId('drop').className = 'drop over'; });
+      });
+      ['dragleave', 'drop'].forEach(function (t) {
+        byId('drop').addEventListener(t, function (e) { e.preventDefault(); byId('drop').className = 'drop'; });
+      });
+      byId('drop').addEventListener('drop', function (e) { if (!busy && e.dataTransfer) addFiles(e.dataTransfer.files); });
+      byId('clear').addEventListener('click', function () { chosen = []; byId('result').className = 'result hidden'; render(); });
+      byId('start').addEventListener('click', start);
+      byId('close').addEventListener('click', function () { google.script.host.close(); });
+      render();
+    </script>
+  </body>
+</html>

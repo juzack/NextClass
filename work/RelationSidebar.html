@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font: 13px Arial, sans-serif; color: #202124; margin: 0; padding: 12px; }
+      h2 { font-size: 16px; margin: 0 0 10px; }
+      h3 { font-size: 13px; margin: 14px 0 6px; }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      button:disabled { cursor: default; opacity: .55; }
+      .tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+      .tabs button { flex: 1; padding: 7px 3px; border: 1px solid #c7c7c7; background: #f7f7f7; border-radius: 4px; }
+      .tabs button.active { background: #d9e2f3; border-color: #7186a8; font-weight: bold; }
+      .relation-mode { display: flex; gap: 6px; margin: 7px 0; }
+      .relation-mode button { flex: 1; padding: 7px; }
+      .relation-mode button.active { background: #d9e2f3; border-color: #7186a8; font-weight: bold; }
+      .field { margin: 7px 0; }
+      .field label { display: block; font-weight: bold; margin-bottom: 3px; }
+      .field input, .field select { box-sizing: border-box; width: 100%; padding: 6px; }
+      .filter-row { display: flex; gap: 6px; }
+      .filter-row input { flex: 1; min-width: 0; }
+      .filter-row select { width: 88px; }
+      .edit-modes { display: flex; gap: 5px; margin: 8px 0; }
+      .edit-modes button { flex: 1; padding: 7px 4px; }
+      .edit-modes button.active { background: #d9e2f3; border-color: #7186a8; font-weight: bold; }
+      .student-list { border: 1px solid #dadce0; border-radius: 4px; height: 320px; min-height: 260px; overflow: auto; }
+      .class-groups { padding: 4px; }
+      .class-group { margin-bottom: 10px; min-width: 0; }
+      .class-heading { font-weight: bold; padding: 4px 5px; background: #f1f3f4; }
+      .class-students { display: block; }
+      .student { display: flex; align-items: center; gap: 4px; height: 28px; box-sizing: border-box; padding: 3px 5px; border: 1px solid transparent; border-bottom-color: #eee; cursor: pointer; min-width: 0; }
+      .student:hover { background: #f1f3f4; }
+      .student:focus { outline: 2px solid #1a73e8; outline-offset: -2px; }
+      .student.selected { background: #e8f0fe; }
+      .student.anchor { background: #fff4e5; border: 1px solid #e69138; }
+      .student-number { color: #80868b; font-size: 11px; flex: 0 0 22px; text-align: right; }
+      .student-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; font-size: 12px; }
+      .student-gender { color: #5f6368; font-size: 11px; flex: 0 0 12px; }
+      .student-badges { display: flex; gap: 2px; flex: 0 0 auto; }
+      .relation-mark { color: #5f6368; font-size: 10px; line-height: 14px; min-width: 14px; text-align: center; border-radius: 3px; background: #e8eaed; }
+      .anchor-badge { color: #9c5700; font-size: 10px; white-space: nowrap; }
+      .chips { display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px; }
+      .chip { background: #e8f0fe; border-radius: 12px; padding: 3px 7px; }
+      .chip button { border: 0; background: transparent; padding: 0 0 0 5px; color: #174ea6; }
+      .selected-count { margin-top: 5px; font-weight: bold; }
+      .anchor-panel { display: flex; align-items: center; gap: 6px; margin: 5px 0; padding: 6px; background: #fff4e5; border: 1px solid #f9cb9c; border-radius: 4px; }
+      .anchor-panel span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+      .actions { display: flex; gap: 6px; margin-top: 7px; }
+      .actions button { flex: 1; padding: 7px 4px; }
+      .selection-tools { display: flex; gap: 4px; margin: 7px 0; }
+      .selection-tools button { flex: 1; min-width: 0; padding: 6px 2px; font-size: 11px; }
+      .primary { color: #fff; background: #1a73e8; border: 1px solid #1a73e8; border-radius: 4px; }
+      .secondary { background: #fff; border: 1px solid #c7c7c7; border-radius: 4px; }
+      .warning { color: #9c5700; background: #fff4e5; padding: 6px; margin: 6px 0; border-radius: 4px; }
+      .error { color: #b3261e; padding: 6px 0; white-space: pre-wrap; }
+      .hint { color: #5f6368; font-size: 11px; }
+      .group { border-top: 1px solid #dadce0; padding: 7px 0; }
+      .group-title { font-weight: bold; }
+      .group-members { color: #5f6368; font-size: 11px; margin: 3px 0 5px; }
+      .group-actions { display: flex; gap: 5px; }
+      .group-actions button { padding: 4px 8px; }
+      .empty { color: #777; padding: 8px 4px; }
+      .hidden { display: none; }
+      .layout { display: block; }
+      @media (min-width: 700px) {
+        body { padding: 16px; }
+        .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+        .left-column, .right-column { min-width: 0; }
+        .left-column { display: flex; flex-direction: column; height: calc(100vh - 64px); min-height: 0; }
+        .right-column { height: calc(100vh - 64px); overflow-y: auto; padding-right: 4px; }
+        .student-list { flex: 1; height: auto; min-height: 0; overflow: auto; }
+        .class-groups { display: grid; grid-template-columns: repeat(var(--class-count, 1), minmax(112px, 1fr)); align-content: start; gap: 0; min-width: 100%; padding: 0; }
+        .class-group { border-right: 1px solid #e0e0e0; margin: 0; min-width: 112px; }
+        .class-heading { position: sticky; top: 0; z-index: 1; }
+        .class-students { display: block; }
+        .student { height: 28px; }
+      }
+    </style>
+  </head>
+  <body>
+    <h2>관계 묶음 편집</h2>
+    <div class="layout">
+      <div class="left-column">
+        <div class="filter-row">
+          <input id="search" type="search" placeholder="이름·학생ID 검색">
+          <select id="classFilter" aria-label="현재반 필터"><option value="">전체 반</option></select>
+        </div>
+        <div class="selection-tools">
+          <button id="clearSelection" type="button" class="secondary">선택 초기화</button>
+          <button id="selectVisible" type="button" class="secondary">보이는 학생 모두 선택</button>
+          <button id="unselectVisible" type="button" class="secondary">보이는 학생 선택 해제</button>
+        </div>
+        <div id="studentList" class="student-list" aria-label="학생 목록">
+          <div id="classGroups" class="class-groups"></div>
+        </div>
+        <div class="actions">
+          <button id="loadSelection" type="button" class="secondary">시트에서 선택한 학생 가져오기</button>
+        </div>
+      </div>
+
+      <div class="right-column">
+        <div class="tabs" role="tablist">
+          <button type="button" class="active" data-kind="sep">분리 묶음</button>
+          <button type="button" data-kind="tog">같은반 묶음</button>
+          <button type="button" data-kind="twin">쌍둥이·형제</button>
+        </div>
+        <div id="togModeField" class="relation-mode hidden" aria-label="같은 반 관계 강도">
+          <button id="togPossible" type="button" class="secondary active">가능하면</button>
+          <button id="togRequired" type="button" class="secondary">필수</button>
+        </div>
+        <div class="edit-modes" role="group" aria-label="관계 편집 방식">
+          <button id="groupMode" type="button" class="secondary active">묶음: 모두 서로</button>
+          <button id="hubMode" type="button" class="secondary">1명 ↔ 여러 명</button>
+        </div>
+        <div id="modeHelp" class="hint">고른 학생 모두가 서로 떨어집니다(모입니다).</div>
+
+        <h3 id="selectionTitle">묶음에 포함할 학생</h3>
+        <div id="anchorPanel" class="anchor-panel hidden">
+          <span id="anchorText">기준 학생: 없음</span>
+          <button id="changeAnchor" type="button" class="secondary">기준 바꾸기</button>
+        </div>
+        <div id="chips" class="chips"></div>
+        <div id="selectedCount" class="selected-count">선택 0명(기준: 없음)</div>
+        <div id="warning" class="warning hidden"></div>
+
+        <div id="hubSection">
+          <h3>직접 연결 관계</h3>
+          <div id="hubHelp" class="hint">학생 목록에서 기준 학생 1명을 고르고, 연결할 상대를 체크하세요.</div>
+          <div id="hubActions" class="actions hidden">
+            <button id="hubAdd" type="button" class="primary">기준 학생과 분리(서로 다른 반)</button>
+            <button id="hubRemove" type="button" class="secondary">선택한 연결 해제</button>
+          </div>
+          <div id="pairList"></div>
+        </div>
+
+        <div id="groupEditor">
+          <div class="field">
+            <label id="tagLabel" for="tag">묶음 이름</label>
+            <input id="tag" type="text" autocomplete="off">
+            <div id="tagHint" class="hint"></div>
+          </div>
+          <div id="modeField" class="field hidden">
+            <label for="mode">쌍둥이·형제 배치</label>
+            <select id="mode">
+              <option value="">설정 기본값 사용</option>
+              <option value="분리">분리</option>
+              <option value="같은 반">같은 반</option>
+              <option value="상관없음">상관없음</option>
+            </select>
+          </div>
+          <div class="actions">
+            <button id="saveGroup" type="button" class="primary">묶음 저장(모두 서로 떨어짐)</button>
+          </div>
+          <div id="togetherHelp" class="hint hidden">같은 반 희망은 최대한 맞추지만 균형을 위해 어긋날 수 있음(배정점검에 표시).</div>
+        </div>
+        <div id="error" class="error" role="alert"></div>
+
+        <h3>현재 묶음</h3>
+        <div id="groupList"></div>
+      </div>
+    </div>
+    <div id="busy" class="hint hidden">처리 중...</div>
+
+    <script>
+      var data = null;
+      var kind = 'sep';
+      var togMode = 'possible';
+      var editMode = 'group';
+      var selectedIds = [];
+      var anchorId = '';
+      var busy = false;
+      var tagIsAuto = true;
+      var editingGroup = null;
+
+      function byId(id) { return document.getElementById(id); }
+      function studentById(id) {
+        for (var i = 0; i < data.students.length; i++) {
+          if (data.students[i].id === id) return data.students[i];
+        }
+        return null;
+      }
+      function selectedHas(id) { return selectedIds.indexOf(id) >= 0; }
+      function setBusy(value) {
+        busy = value;
+        var buttons = document.querySelectorAll('button');
+        for (var i = 0; i < buttons.length; i++) buttons[i].disabled = value;
+        byId('busy').className = value ? 'hint' : 'hint hidden';
+      }
+      function setError(message) { byId('error').textContent = message || ''; }
+      function selectedInOrder() {
+        var result = [];
+        for (var i = 0; i < selectedIds.length; i++) {
+          if (studentById(selectedIds[i])) result.push(selectedIds[i]);
+        }
+        return result;
+      }
+      function relationKind(value) {
+        value = value || kind;
+        return value === 'tog' && togMode === 'required' ? 'togHard' : value;
+      }
+      function nextTag() {
+        var type = relationKind();
+        return data.nextTag[type] || (type === 'twin' ? 'T1' : '#A');
+      }
+      function setTogMode(value) {
+        togMode = value;
+        byId('togPossible').className = value === 'possible' ? 'secondary active' : 'secondary';
+        byId('togRequired').className = value === 'required' ? 'secondary active' : 'secondary';
+        byId('togetherHelp').className = kind === 'tog' && value === 'possible' ? 'hint' : 'hint hidden';
+        if (kind === 'tog' && tagIsAuto) byId('tag').value = nextTag();
+        updateSaveLabel();
+        renderPairs();
+        renderWarning();
+      }
+      function setEditMode(value, clearSelection) {
+        editMode = kind === 'twin' ? 'group' : value;
+        if (editMode !== 'group' && editMode !== 'hub') editMode = 'group';
+        if (clearSelection !== false) {
+          selectedIds = [];
+          anchorId = '';
+          editingGroup = null;
+          tagIsAuto = true;
+          byId('tag').value = nextTag();
+        }
+        byId('groupMode').className = editMode === 'group' ? 'secondary active' : 'secondary';
+        byId('hubMode').className = editMode === 'hub' ? 'secondary active' : 'secondary';
+        byId('hubMode').className = kind === 'twin' ? 'secondary hidden' : byId('hubMode').className;
+        byId('groupEditor').className = editMode === 'group' ? '' : 'hidden';
+        byId('hubActions').className = editMode === 'hub' && kind !== 'twin' ? 'actions' : 'actions hidden';
+        byId('anchorPanel').className = editMode === 'hub' && kind !== 'twin' ? 'anchor-panel' : 'anchor-panel hidden';
+        byId('selectionTitle').textContent = editMode === 'hub' ? '연결할 상대 학생' : '묶음에 포함할 학생';
+        byId('modeHelp').textContent = editMode === 'hub'
+          ? '처음 고른 학생이 기준이 됩니다. 이어서 상대 학생들을 고르세요.'
+          : '고른 학생 모두가 서로 떨어집니다(모입니다).';
+        updateSaveLabel();
+        renderStudents();
+        renderChips();
+        renderWarning();
+        renderPairs();
+      }
+      function chooseKind(value) {
+        if (editingGroup && editingGroup.kind !== relationKind(value)) {
+          editingGroup = null;
+          tagIsAuto = true;
+        }
+        kind = value;
+        if (kind === 'twin') {
+          anchorId = '';
+          editMode = 'group';
+        }
+        var buttons = document.querySelectorAll('.tabs button');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].className = buttons[i].getAttribute('data-kind') === kind ? 'active' : '';
+        }
+        byId('modeField').className = kind === 'twin' ? 'field' : 'field hidden';
+        byId('togModeField').className = kind === 'tog' ? 'relation-mode' : 'relation-mode hidden';
+        byId('tagLabel').textContent = kind === 'twin' ? '묶음 이름' : '묶음 이름 (# 포함)';
+        byId('tagHint').textContent = kind === 'twin'
+          ? '쌍둥이·형제 묶음은 # 없이 입력합니다.'
+          : '분리·같은반 묶음은 #A처럼 #을 포함합니다. 필수 같은 반은 모든 구성원이 같은 반이어야 합니다.';
+        byId('hubSection').className = kind === 'twin' ? 'hidden' : '';
+        byId('togetherHelp').className = kind === 'tog' && togMode === 'possible' ? 'hint' : 'hint hidden';
+        setEditMode(editMode, false);
+        updateSaveLabel();
+        if (tagIsAuto) byId('tag').value = nextTag();
+        renderStudents();
+        renderChips();
+        renderGroups();
+        renderPairs();
+        renderWarning();
+      }
+      function updateSaveLabel() {
+        if (editMode === 'hub') return;
+        if (editingGroup && editingGroup.kind === relationKind()) {
+          byId('saveGroup').textContent = '묶음 저장(구성원 교체)';
+        } else if (kind === 'twin') {
+          byId('saveGroup').textContent = '묶음 저장(모두 서로)';
+        } else {
+          byId('saveGroup').textContent = kind === 'sep'
+            ? '묶음 저장(모두 서로 떨어짐)'
+            : togMode === 'required'
+              ? '묶음 저장(모두 같은 반 필수)'
+              : '묶음 저장(모두 서로 같은 반 희망)';
+        }
+      }
+      function fillClassFilter() {
+        var select = byId('classFilter');
+        while (select.options.length > 1) select.remove(1);
+        var classes = [];
+        for (var i = 0; i < data.students.length; i++) {
+          var cur = data.students[i].cur;
+          if (cur && classes.indexOf(cur) < 0) classes.push(cur);
+        }
+        classes.sort(function (a, b) { return a - b; });
+        for (i = 0; i < classes.length; i++) {
+          var option = document.createElement('option');
+          option.value = String(classes[i]);
+          option.textContent = classes[i] + '반';
+          select.appendChild(option);
+        }
+      }
+      function visibleStudents() {
+        var query = byId('search').value.toLowerCase().trim();
+        var classValue = byId('classFilter').value;
+        var result = [];
+        for (var i = 0; i < data.students.length; i++) {
+          var student = data.students[i];
+          var searchable = (student.id + ' ' + student.name).toLowerCase();
+          if (query && searchable.indexOf(query) < 0) continue;
+          if (classValue && String(student.cur) !== classValue) continue;
+          result.push(student);
+        }
+        return result;
+      }
+      function relationMarks(id) {
+        var marks = [];
+        function hasMember(groups, property) {
+          var tags = Object.keys(groups || {});
+          for (var i = 0; i < tags.length; i++) {
+            var group = groups[tags[i]];
+            var ids = property ? group[property] : group;
+            if (ids && ids.indexOf(id) >= 0) return true;
+          }
+          return false;
+        }
+        function hasPair(pairs) {
+          for (var i = 0; i < (pairs || []).length; i++) {
+            if (pairs[i][0] === id || pairs[i][1] === id) return true;
+          }
+          return false;
+        }
+        if (hasMember(data.groups.sep) || hasPair(data.pairs.sep)) marks.push(['분', '분리 관계']);
+        if (hasMember(data.groups.tog) || hasPair(data.pairs.tog)) marks.push(['같', '같은 반 희망 관계']);
+        if (hasMember(data.groups.togHard) || hasPair(data.pairs.togHard)) marks.push(['필', '필수 같은 반 관계']);
+        if (hasMember(data.groups.twin, 'ids')) marks.push(['쌍', '쌍둥이·형제 관계']);
+        return marks;
+      }
+      function toggleStudent(id) {
+        if (editMode === 'hub' && kind !== 'twin') {
+          if (!anchorId) {
+            anchorId = id;
+            var anchorIndex = selectedIds.indexOf(id);
+            if (anchorIndex >= 0) selectedIds.splice(anchorIndex, 1);
+          } else if (anchorId === id) {
+            anchorId = '';
+          } else {
+            var targetIndex = selectedIds.indexOf(id);
+            if (targetIndex >= 0) selectedIds.splice(targetIndex, 1);
+            else selectedIds.push(id);
+          }
+        } else {
+          var index = selectedIds.indexOf(id);
+          if (index >= 0) selectedIds.splice(index, 1);
+          else selectedIds.push(id);
+        }
+        renderStudents();
+        renderChips();
+        renderWarning();
+        renderPairs();
+      }
+      function renderStudents() {
+        var root = byId('classGroups');
+        while (root.firstChild) root.removeChild(root.firstChild);
+        var visible = visibleStudents();
+        var grouped = {};
+        var classKeys = [];
+        data.students.forEach(function (student) {
+          var key = student.cur ? String(student.cur) : '기타';
+          if (classKeys.indexOf(key) < 0) {
+            classKeys.push(key);
+          }
+        });
+        classKeys.sort(function (a, b) {
+          if (a === '기타') return 1;
+          if (b === '기타') return -1;
+          return Number(a) - Number(b);
+        });
+        var classFilter = byId('classFilter').value;
+        if (classFilter) classKeys = [classFilter];
+        visible.forEach(function (student) {
+          var key = student.cur ? String(student.cur) : '기타';
+          if (!grouped[key]) grouped[key] = [];
+          grouped[key].push(student);
+        });
+        root.style.setProperty('--class-count', String(Math.max(classKeys.length, 1)));
+        for (var groupIndex = 0; groupIndex < classKeys.length; groupIndex++) {
+          var classKey = classKeys[groupIndex];
+          var section = document.createElement('div');
+          section.className = 'class-group';
+          var heading = document.createElement('div');
+          heading.className = 'class-heading';
+          heading.textContent = (classKey === '기타' ? '반 미지정' : classKey + '반') +
+            ' (' + ((grouped[classKey] || []).length) + ')';
+          section.appendChild(heading);
+          var list = document.createElement('div');
+          list.className = 'class-students';
+          var studentsInClass = grouped[classKey] || [];
+          for (var i = 0; i < studentsInClass.length; i++) {
+            (function (student) {
+              var item = document.createElement('div');
+              var isAnchor = editMode === 'hub' && kind !== 'twin' && anchorId === student.id;
+              var isSelected = isAnchor || selectedHas(student.id);
+              item.className = 'student' + (isSelected ? ' selected' : '') + (isAnchor ? ' anchor' : '');
+              item.setAttribute('role', 'button');
+              item.setAttribute('tabindex', '0');
+              item.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+              var marks = relationMarks(student.id);
+              var title = student.id + ' ' + student.name;
+              if (marks.length) {
+                var descriptions = marks.map(function (mark) { return mark[1]; });
+                title += ' · ' + descriptions.join(', ');
+              }
+              item.setAttribute('title', title);
+              if (isAnchor) {
+                var anchorBadge = document.createElement('span');
+                anchorBadge.className = 'anchor-badge';
+                anchorBadge.textContent = '기준';
+                item.appendChild(anchorBadge);
+              }
+              var number = document.createElement('span');
+              number.className = 'student-number';
+              var displayedNumber = String(parseInt(student.no, 10) || 0);
+              number.textContent = displayedNumber.length < 2 ? '0' + displayedNumber : displayedNumber;
+              item.appendChild(number);
+              var name = document.createElement('span');
+              name.className = 'student-name';
+              name.textContent = student.name;
+              item.appendChild(name);
+              var gender = document.createElement('span');
+              gender.className = 'student-gender';
+              gender.textContent = student.gender || '';
+              item.appendChild(gender);
+              if (marks.length) {
+                var badges = document.createElement('span');
+                badges.className = 'student-badges';
+                marks.forEach(function (mark) {
+                  var badge = document.createElement('span');
+                  badge.className = 'relation-mark';
+                  badge.textContent = mark[0];
+                  badge.setAttribute('title', mark[1]);
+                  badges.appendChild(badge);
+                });
+                item.appendChild(badges);
+              }
+              item.addEventListener('click', function () { toggleStudent(student.id); });
+              item.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  toggleStudent(student.id);
+                }
+              });
+              list.appendChild(item);
+            })(studentsInClass[i]);
+          }
+          section.appendChild(list);
+          root.appendChild(section);
+        }
+        if (!visible.length) {
+          var empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = '학생이 없습니다.';
+          root.appendChild(empty);
+        }
+      }
+      function renderChips() {
+        var root = byId('chips');
+        while (root.firstChild) root.removeChild(root.firstChild);
+        function addChip(id, label, allowAnchor) {
+          var chip = document.createElement('span');
+          chip.className = 'chip';
+          chip.appendChild(document.createTextNode(label));
+          if (allowAnchor) {
+            var makeAnchor = document.createElement('button');
+            makeAnchor.type = 'button';
+            makeAnchor.textContent = '기준으로';
+            makeAnchor.setAttribute('aria-label', label + '을 기준 학생으로 지정');
+            makeAnchor.addEventListener('click', function () { setAnchorStudent(id); });
+            chip.appendChild(makeAnchor);
+          }
+          var remove = document.createElement('button');
+          remove.type = 'button';
+          remove.textContent = 'x';
+          remove.setAttribute('aria-label', label + ' 선택 해제');
+          remove.addEventListener('click', function () { removeSelected(id, false); });
+          chip.appendChild(remove);
+          root.appendChild(chip);
+        }
+        var anchorStudent = anchorId ? studentById(anchorId) : null;
+        byId('anchorPanel').className = editMode === 'hub' && kind !== 'twin'
+          ? 'anchor-panel'
+          : 'anchor-panel hidden';
+        byId('anchorText').textContent = '기준 학생: ' +
+          (anchorStudent ? anchorStudent.name + ' (' + anchorStudent.id + ')' : '없음');
+        byId('changeAnchor').disabled = !anchorStudent;
+        var ids = selectedInOrder();
+        for (var i = 0; i < ids.length; i++) {
+          var student = studentById(ids[i]);
+          addChip(student.id, student.name + ' (' + student.id + ')', editMode === 'hub');
+        }
+        if (!ids.length) {
+          var empty = document.createElement('span');
+          empty.className = 'hint';
+          empty.textContent = editMode === 'hub' ? '연결할 상대 없음' : '선택된 학생 없음';
+          root.appendChild(empty);
+        }
+        byId('selectedCount').textContent = editMode === 'hub'
+          ? '상대 ' + ids.length + '명'
+          : '선택 ' + ids.length + '명';
+      }
+      function setAnchorStudent(id) {
+        var oldAnchor = anchorId;
+        var index = selectedIds.indexOf(id);
+        if (index >= 0) selectedIds.splice(index, 1);
+        if (oldAnchor && oldAnchor !== id && selectedIds.indexOf(oldAnchor) < 0) selectedIds.push(oldAnchor);
+        anchorId = id;
+        renderStudents();
+        renderChips();
+        renderPairs();
+      }
+      function removeSelected(id, isAnchor) {
+        if (isAnchor) {
+          anchorId = '';
+        } else {
+          var index = selectedIds.indexOf(id);
+          if (index >= 0) selectedIds.splice(index, 1);
+        }
+        renderStudents();
+        renderChips();
+        renderWarning();
+        renderPairs();
+      }
+      function renderWarning() {
+        var root = byId('warning');
+        var count = selectedInOrder().length;
+        var messages = [];
+        if (editMode === 'group' && count === 1) messages.push('묶음 저장 시 학생 1명만 포함됩니다. 오타인지 확인하세요.');
+        if (editMode === 'group' && (kind === 'sep' || (kind === 'tog' && togMode === 'required')) && count > data.cfg.k) {
+          messages.push('선택 인원(' + count + '명)이 새 학년 반 수(' + data.cfg.k + '개)보다 많습니다.');
+        }
+        root.textContent = messages.join(' ');
+        root.className = messages.length ? 'warning' : 'warning hidden';
+      }
+      function renderGroups() {
+        var root = byId('groupList');
+        while (root.firstChild) root.removeChild(root.firstChild);
+        var entries = [];
+        function appendGroups(groupKind) {
+          var groups = data.groups[groupKind] || {};
+          Object.keys(groups).sort().forEach(function (tag) {
+            entries.push({ kind: groupKind, tag: tag, group: groups[tag] });
+          });
+        }
+        if (kind === 'tog') {
+          appendGroups('tog');
+          appendGroups('togHard');
+        } else {
+          appendGroups(kind);
+        }
+        if (!entries.length) {
+          var empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = '저장된 묶음이 없습니다.';
+          root.appendChild(empty);
+          return;
+        }
+        for (var i = 0; i < entries.length; i++) {
+          (function (entry) {
+            var groupKind = entry.kind;
+            var tag = entry.tag;
+            var group = entry.group;
+            var ids = groupKind === 'twin' ? group.ids : group;
+            var names = [];
+            for (var j = 0; j < ids.length; j++) {
+              var student = studentById(ids[j]);
+              names.push(student ? student.name : ids[j]);
+            }
+            var item = document.createElement('div');
+            item.className = 'group';
+            var title = document.createElement('div');
+            title.className = 'group-title';
+            title.textContent = tag + ' (' + ids.length + '명)' +
+              (groupKind === 'twin' && group.mode ? ' · ' + group.mode : '') +
+              (groupKind === 'togHard' ? ' · 필수' : '');
+            item.appendChild(title);
+            var members = document.createElement('div');
+            members.className = 'group-members';
+            members.textContent = names.join(', ');
+            item.appendChild(members);
+            var actions = document.createElement('div');
+            actions.className = 'group-actions';
+            var edit = document.createElement('button');
+            edit.type = 'button';
+            edit.className = 'secondary';
+            edit.textContent = '편집';
+            edit.addEventListener('click', function () {
+              if (editMode !== 'group') setEditMode('group');
+              if (groupKind === 'togHard') setTogMode('required');
+              else if (groupKind === 'tog') setTogMode('possible');
+              selectedIds = ids.slice();
+              anchorId = '';
+              byId('tag').value = tag;
+              tagIsAuto = false;
+              editingGroup = { kind: groupKind, tag: tag };
+              if (groupKind === 'twin') byId('mode').value = group.mode || '';
+              updateSaveLabel();
+              renderStudents();
+              renderChips();
+              renderWarning();
+              byId('tag').focus();
+            });
+            actions.appendChild(edit);
+            var remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'secondary';
+            remove.textContent = '삭제';
+            remove.addEventListener('click', function () {
+              if (!window.confirm(tag + ' 묶음을 삭제할까요?')) return;
+              setError('');
+              setBusy(true);
+              google.script.run.withSuccessHandler(function (response) {
+                data = response;
+                setBusy(false);
+                resetAfterMutation();
+              }).withFailureHandler(failRequest).rbRelDeleteGroup(groupKind, tag);
+            });
+            actions.appendChild(remove);
+            item.appendChild(actions);
+            root.appendChild(item);
+          })(entries[i]);
+        }
+      }
+      function renderPairs() {
+        var root = byId('pairList');
+        while (root.firstChild) root.removeChild(root.firstChild);
+        if (kind === 'twin') return;
+        var specs = kind === 'tog'
+          ? [{ kind: 'tog', label: '가능하면' }, { kind: 'togHard', label: '필수' }]
+          : [{ kind: kind, label: '' }];
+        var records = [];
+        specs.forEach(function (spec) {
+          var pairs = data.pairs[spec.kind] || [];
+          var directed = {};
+          var outgoing = {};
+          var undirected = {};
+          pairs.forEach(function (pair) {
+            if (!directed[pair[0]]) directed[pair[0]] = {};
+            directed[pair[0]][pair[1]] = true;
+            outgoing[pair[0]] = (outgoing[pair[0]] || 0) + 1;
+            var key = [pair[0], pair[1]].sort().join('|');
+            if (!undirected[key]) undirected[key] = [pair[0], pair[1]];
+          });
+          var grouped = {};
+          Object.keys(undirected).forEach(function (key) {
+            var edge = undirected[key];
+            var left = edge[0], right = edge[1];
+            if (directed[right] && directed[right][left] &&
+                ((outgoing[right] || 0) > (outgoing[left] || 0) ||
+                ((outgoing[right] || 0) === (outgoing[left] || 0) && right < left))) {
+              left = edge[1];
+              right = edge[0];
+            }
+            if (!grouped[left]) grouped[left] = [];
+            grouped[left].push(right);
+          });
+          Object.keys(grouped).sort().forEach(function (anchor) {
+            records.push({ kind: spec.kind, label: spec.label, anchor: anchor, targets: grouped[anchor] });
+          });
+        });
+        byId('hubHelp').textContent = '현재 저장된 직접 연결입니다.';
+        byId('hubAdd').textContent = kind === 'sep'
+          ? '기준 학생과 분리(서로 다른 반)'
+          : togMode === 'required'
+            ? '기준 학생과 같은 반(필수)'
+            : '기준 학생과 같은 반(가능하면)';
+        byId('hubAdd').disabled = busy || !anchorId || selectedInOrder().length === 0;
+        byId('hubRemove').disabled = busy || !anchorId || selectedInOrder().length === 0;
+        if (!records.length) {
+          var empty = document.createElement('div');
+          empty.className = 'empty';
+          empty.textContent = '등록된 직접 연결이 없습니다.';
+          root.appendChild(empty);
+          return;
+        }
+        for (var i = 0; i < records.length; i++) {
+          (function (record) {
+            var row = document.createElement('div');
+            row.className = 'group';
+            var title = document.createElement('div');
+            title.className = 'group-title';
+            var anchorStudent = studentById(record.anchor);
+            title.textContent = (record.label ? record.label + ' · ' : '') +
+              (anchorStudent ? anchorStudent.name : record.anchor) + ' ↔ ';
+            row.appendChild(title);
+            var targets = document.createElement('div');
+            targets.className = 'group-members';
+            record.targets.forEach(function (targetId, targetIndex) {
+              if (targetIndex) targets.appendChild(document.createTextNode(', '));
+              var targetStudent = studentById(targetId);
+              var targetName = document.createElement('span');
+              targetName.textContent = targetStudent ? targetStudent.name : targetId;
+              targets.appendChild(targetName);
+              var remove = document.createElement('button');
+              remove.type = 'button';
+              remove.className = 'secondary';
+              remove.textContent = 'x';
+              remove.setAttribute('aria-label', (targetStudent ? targetStudent.name : targetId) + ' 연결 해제');
+              remove.addEventListener('click', function () {
+                editHub(record.anchor, [targetId], false, record.kind);
+              });
+              targets.appendChild(remove);
+            });
+            row.appendChild(targets);
+            root.appendChild(row);
+          })(records[i]);
+        }
+      }
+      function renderAll() {
+        fillClassFilter();
+        renderCurrent();
+      }
+      function renderCurrent() {
+        renderStudents();
+        renderChips();
+        renderWarning();
+        renderGroups();
+        renderPairs();
+      }
+      function resetAfterMutation() {
+        selectedIds = [];
+        anchorId = '';
+        editingGroup = null;
+        setTogMode('possible');
+        tagIsAuto = true;
+        byId('tag').value = nextTag();
+        byId('mode').value = '';
+        updateSaveLabel();
+        setError('');
+        renderCurrent();
+      }
+      function failRequest(error) {
+        setBusy(false);
+        setError(error && error.message ? error.message : String(error || '요청 처리에 실패했습니다.'));
+        if (data) renderPairs();
+      }
+      function editHub(anchor, others, add, relationType) {
+        if (kind === 'twin') return;
+        if (!anchor) { setError('기준 학생을 먼저 선택하세요.'); return; }
+        if (!others || !others.length) { setError('연결할 상대 학생을 한 명 이상 선택하세요.'); return; }
+        setError('');
+        setBusy(true);
+        google.script.run.withSuccessHandler(function (response) {
+          data = response;
+          setBusy(false);
+          resetAfterMutation();
+        }).withFailureHandler(failRequest).rbRelHubEdit(relationType || relationKind(), anchor, others, add);
+      }
+      function reload() {
+        setError('');
+        setBusy(true);
+        google.script.run.withSuccessHandler(function (response) {
+          data = response;
+          setBusy(false);
+          if (tagIsAuto) byId('tag').value = nextTag();
+          renderAll();
+        }).withFailureHandler(failRequest).rbRelGetData();
+      }
+
+      var tabButtons = document.querySelectorAll('.tabs button');
+      for (var i = 0; i < tabButtons.length; i++) {
+        tabButtons[i].addEventListener('click', function () {
+          chooseKind(this.getAttribute('data-kind'));
+        });
+      }
+      byId('groupMode').addEventListener('click', function () { setEditMode('group'); });
+      byId('hubMode').addEventListener('click', function () { setEditMode('hub'); });
+      byId('changeAnchor').addEventListener('click', function () {
+        anchorId = '';
+        renderStudents();
+        renderChips();
+        renderPairs();
+      });
+      byId('tag').addEventListener('input', function () { tagIsAuto = false; });
+      byId('togPossible').addEventListener('click', function () { setTogMode('possible'); });
+      byId('togRequired').addEventListener('click', function () { setTogMode('required'); });
+      byId('search').addEventListener('input', renderStudents);
+      byId('classFilter').addEventListener('change', renderStudents);
+      byId('loadSelection').addEventListener('click', function () {
+        setError('');
+        setBusy(true);
+        google.script.run.withSuccessHandler(function (ids) {
+          selectedIds = [];
+          for (var i = 0; i < ids.length; i++) {
+            if (ids[i] === anchorId || !studentById(ids[i])) continue;
+            if (editMode === 'hub' && !anchorId) anchorId = ids[i];
+            else if (selectedIds.indexOf(ids[i]) < 0) selectedIds.push(ids[i]);
+          }
+          setBusy(false);
+          renderStudents();
+          renderChips();
+          renderWarning();
+          renderPairs();
+        }).withFailureHandler(failRequest).rbRelSelectedIds();
+      });
+      byId('saveGroup').addEventListener('click', function () {
+        setError('');
+        if (editMode !== 'group') return;
+        var ids = selectedInOrder();
+        if (!ids.length) { setError('묶음에 포함할 학생을 한 명 이상 선택하세요.'); return; }
+        setBusy(true);
+        google.script.run.withSuccessHandler(function (response) {
+          data = response;
+          setBusy(false);
+          resetAfterMutation();
+        }).withFailureHandler(failRequest)
+          .rbRelSaveGroup(relationKind(), byId('tag').value, ids, byId('mode').value);
+      });
+      byId('hubAdd').addEventListener('click', function () {
+        editHub(anchorId, selectedInOrder(), true);
+      });
+      byId('hubRemove').addEventListener('click', function () {
+        editHub(anchorId, selectedInOrder(), false);
+      });
+      byId('clearSelection').addEventListener('click', function () {
+        selectedIds = [];
+        anchorId = '';
+        editingGroup = null;
+        setTogMode('possible');
+        tagIsAuto = true;
+        byId('tag').value = nextTag();
+        byId('mode').value = '';
+        updateSaveLabel();
+        setError('');
+        renderCurrent();
+      });
+      byId('selectVisible').addEventListener('click', function () {
+        visibleStudents().forEach(function (student) {
+          if (editMode === 'hub' && !anchorId) {
+            anchorId = student.id;
+          } else if (student.id !== anchorId && selectedIds.indexOf(student.id) < 0) {
+            selectedIds.push(student.id);
+          }
+        });
+        renderStudents();
+        renderChips();
+        renderWarning();
+        renderPairs();
+      });
+      byId('unselectVisible').addEventListener('click', function () {
+        var visible = visibleStudents();
+        if (anchorId && visible.some(function (student) { return student.id === anchorId; })) anchorId = '';
+        for (var i = selectedIds.length - 1; i >= 0; i--) {
+          if (visible.some(function (student) { return student.id === selectedIds[i]; })) selectedIds.splice(i, 1);
+        }
+        renderStudents();
+        renderChips();
+        renderWarning();
+        renderPairs();
+      });
+      reload();
+    </script>
+  </body>
+</html>
