@@ -85,8 +85,9 @@ test('rbSettingsPlan_: 예전 시트의 요주의 가중치를 ②-1 표의 생�
   var t = JSON.parse(JSON.stringify(plan.flags));
   assert.deepEqual(t[0], ['특성 이름', '가중치 (0~10)', '반마다 꼭 고루']);
   assert.deepEqual(t[1], ['생활행동 지원필요', 9, false]);
-  assert.deepEqual(t[4], ['특수교육대상', 4, true]);
-  assert.deepEqual(t[5], ['다문화', 2, false]);
+  assert.deepEqual(t[2], ['맞춤형학습지원', 6, false]);
+  assert.deepEqual(t[3], ['특수교육대상', 4, true]);
+  assert.deepEqual(t[4], ['다문화', 2, false]);
   assert.equal(t.length, 21);
   // 사용자 표가 있으면 그대로(추가 항목 포함)
   var user = [['특성 이름', '가중치', '꼭'], ['다문화', 3, false], ['건강·안전', '', true]];

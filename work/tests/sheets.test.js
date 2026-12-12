@@ -210,7 +210,9 @@ test('rbReadStudents_ maps reordered headers and preserves parsed/raw relationsh
   assert.deepEqual(Array.from(s.needs), ['교우관계']);
   assert.equal(s.flags['생활행동 지원필요'], true);
   assert.equal(s.flags['맞춤형학습지원'], true);
-  assert.equal(s.flags['개별화지도'], false);
+  assert.equal(s.flags['특수교육대상'], false);
+  // 기본 특성이 아닌 열(개별화지도)은 특성으로 읽지 않는다
+  assert.equal(s.flags['개별화지도'], undefined);
   assert.equal(s.sepRaw, '2-7, broken, 3–4');
   assert.deepEqual(Array.from(s.sepIds), ['2-07', '3-04']);
   assert.deepEqual(Array.from(s.sepBad), ['broken']);
