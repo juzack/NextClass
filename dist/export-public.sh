@@ -9,7 +9,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 # 공개할 경로 (analysis/, bench/, versions/, deploy/는 넣지 않는다)
-PATHS=(README.md CHANGELOG.md LICENSE .gitignore .github work dist)
+PATHS=(README.md CONTRIBUTING.md CHANGELOG.md LICENSE .gitignore .github work dist)
 INCLUDE=()
 for p in "${PATHS[@]}"; do
   [ -n "$(git ls-files -- "$p")" ] && INCLUDE+=("$p")

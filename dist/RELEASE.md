@@ -1,6 +1,6 @@
 # 배포 관리 안내 (관리자용)
 
-GitHub의 README에 있는 **사본 만들기 링크**로 배포합니다. 구글 시트의 `/copy` 링크로 사본을 만들면 시트에 붙은 Apps Script도 함께 복사됩니다. 따라서 배포할 것은 **학생 정보가 없는 템플릿 시트 하나**와 그 링크입니다.
+공개 저장소 https://github.com/juzack/NextClass 의 README와 안내 페이지 https://juzack.github.io/NextClass/ 에 있는 **사본 만들기 링크**로 배포합니다. 구글 시트의 `/copy` 링크로 사본을 만들면 시트에 붙은 Apps Script도 함께 복사됩니다. 따라서 배포할 것은 **학생 정보가 없는 템플릿 시트 하나**와 그 링크입니다.
 
 ```
 개발 시트(실제 작업용, 비공개) ── deploy/ 로 clasp push
@@ -10,6 +10,8 @@ GitHub의 README에 있는 **사본 만들기 링크**로 배포합니다. 구�
 개발 시트를 그대로 공유하지 마세요. 학생 정보나 작업 기록이 사본에 함께 복사됩니다.
 
 ## 0. 공개 저장소 구성 (처음 한 번)
+
+> 2026-12-12에 `juzack/NextClass`로 만들어 v1.0.0을 올렸습니다. 이후 버전은 3절의 `bash dist/publish.sh <버전>` 한 줄로 올립니다. 아래는 저장소를 새로 만들 때의 기록입니다.
 
 이 작업 저장소를 그대로 GitHub에 올리지 않습니다. 개발 기록에 시트 바로가기(`.gsheet`: 문서 ID·계정 이메일), clasp 설정(스크립트 ID), 분석 자료가 남아 있기 때문입니다. 대신 **공개용 저장소를 따로 만들고, 커밋된 현재 내용만 깨끗하게 옮깁니다.**
 
@@ -48,7 +50,7 @@ GitHub의 README에 있는 **사본 만들기 링크**로 배포합니다. 구�
    bash dist/build.sh          # 테스트 후 work/ → dist/apps-script/ 복사
    cd dist/apps-script && clasp push -f
    ```
-   clasp를 쓰지 않으면 dist/README.md의 "직접 설치하기" 순서대로 붙여넣어도 됩니다.
+   clasp를 쓰지 않으면 README.md의 "직접 설치하기" 순서대로 붙여넣어도 됩니다.
 5. 시트를 새로고침하고 **[반편성] → ① 초기 설정**을 실행해 탭을 만들어 둡니다. 가상 데이터는 넣지 않습니다.
 6. 점검: [학생명단]이 비어 있는지, [설정]이 기본값인지, 다른 탭이나 숨긴 탭에 남은 자료가 없는지 확인합니다.
 
@@ -61,7 +63,7 @@ GitHub의 README에 있는 **사본 만들기 링크**로 배포합니다. 구�
    https://docs.google.com/spreadsheets/d/<시트ID>/edit#gid=0
    → https://docs.google.com/spreadsheets/d/<시트ID>/copy
    ```
-3. `dist/README.md`의 `TEMPLATE_ID`를 `<시트ID>`로 바꿉니다.
+3. `README.md`와 `dist/guide/index.html`의 사본 만들기 링크를 `<시트ID>`로 바꿉니다.
 4. 로그인하지 않은 창(시크릿 창)에서 링크를 열어 사본 만들기 → 메뉴 표시 → ① 초기 설정 → 가상 데이터 → 자동 배정까지 해 봅니다.
 
 ## 3. 코드 갱신 (새 버전 배포)
@@ -71,13 +73,9 @@ GitHub의 README에 있는 **사본 만들기 링크**로 배포합니다. 구�
 3. `cd dist/apps-script && clasp push -f`로 템플릿 시트에 올립니다.
 4. 템플릿 시트에서 **① 초기 설정**을 한 번 실행해 [사용안내]·[설정] 서식을 새 버전으로 맞춥니다.
 5. `CHANGELOG.md` 맨 위에 새 버전 절(예: `## v1.1.0`)을 쓰고 작업 저장소에 커밋합니다.
-6. 새 빈 폴더로 내보낸 뒤 공개 저장소 내용을 통째로 바꿔 올리고 태그를 붙입니다(지운 파일도 반영됩니다).
+6. 공개 저장소에 올립니다. 임시 폴더에 받아 내용을 바꾸고 커밋·태그·Release까지 한 번에 합니다(공개용 폴더를 남겨 둘 필요 없음).
    ```bash
-   bash dist/export-public.sh ../nc-export          # 새 빈 폴더
-   cd ../NextClass-public
-   git rm -rq . && cp -r ../nc-export/. . && rm -rf ../nc-export
-   git add -A && git commit -m "NextClass v1.1.0"
-   git tag v1.1.0 && git push origin main v1.1.0
+   bash dist/publish.sh 1.1.0
    ```
    Release 설명에 CHANGELOG의 절을 붙여넣습니다. 새 파일이 생긴 버전이면 "Apps Script에 ○○ 파일을 추가하세요"를 꼭 적습니다.
 
@@ -93,5 +91,5 @@ GitHub의 README에 있는 **사본 만들기 링크**로 배포합니다. 구�
 - [ ] 시크릿 창에서 사본 만들기 → 권한 승인 → 자동 배정 확인
 - [ ] README의 사본 링크가 `/copy`로 끝남
 - [ ] 저장소에 `.gsheet`, `.clasprc.json`, `.clasp.json`이 올라가지 않음 (`export-public.sh`가 점검)
-- [ ] CHANGELOG에 새 버전 절, dist/README·guide에 바뀐 메뉴·화면 반영
+- [ ] CHANGELOG에 새 버전 절, README·guide에 바뀐 메뉴·화면 반영
 - [ ] 공개 저장소 커밋 이메일이 noreply 주소
