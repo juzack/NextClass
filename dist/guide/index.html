@@ -78,10 +78,18 @@ h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;color:var(--navy)}
 
 /* 단계 */
 .steps-band{background:var(--sky)}
-.steps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.steps{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
 .steps li{background:var(--card);border-radius:12px;padding:20px;counter-increment:s;position:relative}
 .steps li::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;font-weight:900;font-size:18px;margin-bottom:12px}
 .steps h3{font-size:19px;margin-bottom:6px}
+.steps h3 small{font-size:13px;font-weight:700;color:var(--brick);margin-left:4px}
+.steps li.wide{grid-column:span 2}
+.steps .mini{margin:10px 0 0;padding-left:1.3em;color:var(--mute);font-size:15px}
+.steps .mini li{background:none;padding:2px 0;border-radius:0;counter-increment:none}
+.steps .mini li::before{content:none}
+.steps .mini b{color:var(--ink)}
+.authbtn{margin-top:14px;font:inherit;font-weight:700;font-size:15px;padding:9px 16px;border:0;border-radius:8px;background:var(--brick);color:#fff;cursor:pointer;min-height:40px}
+.authbtn:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
 .steps p{margin:0;color:var(--mute);font-size:15.5px}
 .steps .who{display:inline-block;font-size:13px;font-weight:700;color:var(--navy);background:var(--sky);border-radius:6px;padding:1px 8px;margin-bottom:8px}
 :root[data-theme=dark] .steps .who{color:#9cc3ea}
@@ -125,6 +133,23 @@ h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;color:var(--navy)}
 .ghlink{display:inline-block;margin-top:14px;padding:10px 16px;border-radius:8px;background:var(--navy);color:#fff;font-weight:700;text-decoration:none}
 .ghlink:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
 
+/* 권한 허용 */
+.authbox{margin-top:22px;background:var(--card);border:2px solid var(--brick);border-radius:12px;padding:0 22px}
+.authbox>summary{font-size:19px;font-weight:900;padding:16px 0;color:var(--ink)}
+.authbox>summary span{font-size:14px;font-weight:500;color:var(--mute);margin-left:8px}
+.authbox[open]{padding-bottom:22px}
+.auth{list-style:none;margin:18px 0 0;padding:0;counter-reset:a;display:grid;gap:28px}
+.auth li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start;counter-increment:a;border-top:1px solid var(--line);padding-top:24px}
+.auth h3{font-size:19px;margin-bottom:8px}
+.auth h3::before{content:counter(a);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--brick);color:#fff;font-size:15px;margin-right:10px;vertical-align:2px}
+.auth p{margin:0 0 8px;color:var(--mute)}
+.auth p b{color:var(--ink)}
+.auth img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgb(0 0 0 / .08)}
+.auth img.narrow{max-width:420px}
+.auth table{margin-top:10px;font-size:14px}
+.calm{margin-top:20px;padding:14px 18px;border-left:5px solid var(--ok);background:var(--okBg);border-radius:6px;max-width:80ch}
+@media(max-width:800px){.auth li{grid-template-columns:minmax(0,1fr)}}
+
 /* 메뉴 */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin-top:24px;font-size:15px}
@@ -149,7 +174,7 @@ details p{margin:8px 0 0;color:var(--mute)}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.steps,.sheetlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.why,.steps,.rules,.sheetlist,.plist{grid-template-columns:minmax(0,1fr)}.chip{width:28px;height:28px;font-size:12px}.classes{gap:6px}.cls{padding:8px}
+@media(max-width:600px){.steps li.wide{grid-column:auto}.why,.steps,.rules,.sheetlist,.plist{grid-template-columns:minmax(0,1fr)}.chip{width:28px;height:28px;font-size:12px}.classes{gap:6px}.cls{padding:8px}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--mute);font-weight:500}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -210,18 +235,40 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <section class="band steps-band" id="steps">
   <div class="wrap">
     <h2>사용 순서</h2>
-    <p class="lead">처음 한 번은 업무 담당자가 1~2단계를 하고, 담임들이 3~4단계를 채운 뒤 함께 5~6단계를 진행합니다.</p>
+    <p class="lead">처음 한 번은 업무 담당자가 1~3단계를 하고, 담임들이 4~5단계를 채운 뒤 함께 6~7단계를 진행합니다.</p>
     <ol class="steps">
       <li><span class="who">담당자</span><h3>사본 만들기</h3><p>위의 <b>사본 만들기</b>를 누르고 [사본 만들기]를 누릅니다. 프로그램(Apps Script)이 함께 복사됩니다. 가능하면 학교 계정으로 만드세요.</p></li>
-      <li><span class="who">담당자</span><h3>초기 설정</h3><p>상단 [반편성] → <b>① 초기 설정</b>. 처음 한 번 권한 창에서 고급 → (안전하지 않음)으로 이동 → 허용. [설정] 탭에서 반 수와 목록을 학교에 맞게 고칩니다. 진행 창에 6단계가 차례로 표시되고, 반 수·명단 칸 수를 바꾸면 [설정] 맨 위에 "초기 설정 필요" 안내가 뜹니다(잊어도 자동 배정 때 먼저 적용).</p></li>
+      <li class="wide"><span class="who">담당자</span><h3>권한 허용 <small>처음 한 번</small></h3><p>처음 메뉴를 누르면 Google이 실행 허가를 묻고 빨간 <b>"Google에서 인증하지 않은 앱"</b> 경고가 나옵니다. 놀라지 마세요. 내가 방금 만든 사본 안의 프로그램을 처음 실행할 때 누구에게나 나오는 정상 절차이고, 개발자 자리에는 내 이메일이 보입니다.</p>
+        <ol class="mini"><li>[반편성] → ① 초기 설정 → 승인 필요 창에서 <b>[확인]</b></li><li>계정 선택이 나오면 <b>내 계정</b></li><li>분홍 상자의 <b>NextClass(안전하지 않음) 앱으로 이동</b> (안 보이면 고급 먼저)</li><li><b>모두 선택</b> 체크 → 아래로 내려 <b>[계속]</b></li></ol>
+        <button type="button" class="authbtn" aria-controls="authBox" aria-expanded="false">그림으로 따라 하기 ↓</button></li>
+      <li><span class="who">담당자</span><h3>초기 설정</h3><p>상단 [반편성] → <b>① 초기 설정</b>. [설정] 탭에서 반 수와 목록을 학교에 맞게 고칩니다. 진행 창에 6단계가 차례로 표시되고, 반 수·명단 칸 수를 바꾸면 [설정] 맨 위에 "초기 설정 필요" 안내가 뜹니다(잊어도 자동 배정 때 먼저 적용).</p></li>
       <li><span class="who">담임</span><h3>학생 입력</h3><p>담당자가 담임에게 시트를 공유합니다. 담임은 [학생명단]의 자기 반 구역에 이름·성별·학업성취(상·중·하, 담임 판단)·성향·강점·지원필요점을 입력합니다. 비율을 맞출 필요 없이 판단한 그대로 적으면 새 반마다 고르게 나눕니다. 저학년처럼 학업성취를 고려하지 않으려면 가중치를 0으로 둡니다. 「친절한 통지표」를 쓰는 학교는 [설정] ④를 "사용"으로 바꾸면 통지표 점수로 학업성취를 미리 채울 수 있습니다.</p></li>
       <li><span class="who">담임</span><h3>관계 입력</h3><p>[반편성] → <b>관계 묶음 편집</b> 창에서 학생을 눌러 분리, 같은 반(가능하면·필수), 쌍둥이·형제 관계를 만듭니다. 꼭 보낼 반은 [고정반]에 적습니다.</p></li>
       <li><span class="who">함께</span><h3>자동 배정</h3><p>[반편성] → <b>② 자동 반 배정 실행</b>. 입력에 오류가 있으면 배정하지 않고 [배정점검]에 이유를 보여 줍니다. 진행 창에서 단계와 걸린 시간을 보여 주고, 보통 1분 안에 끝납니다.</p></li>
       <li><span class="who">함께</span><h3>협의·확정</h3><p><b>③ 배정 조정 창</b>에서 반별 구성을 보며 학생을 옮기거나 맞바꾸고 저장합니다(배정반을 직접 고쳤다면 <b>④ 새로고침</b>). 반드시 지킬 조건을 모두 지키면 [새반명단]이 확정됩니다.</p></li>
     </ol>
+    <details class="authbox" id="authBox">
+      <summary>권한 허용 따라 하기 <span>그림 6장 · 누르면 펼쳐집니다</span></summary>
+      <p class="lead" style="margin-top:0">사본을 만든 뒤 처음 메뉴를 누를 때 한 번만 합니다. 빨간 경고가 나와 놀라기 쉽지만, 이 경고는 <b>내가 방금 만든 사본 안의 프로그램</b>을 처음 실행할 때 누구에게나 나오는 정상 절차입니다.</p>
+    <ol class="auth">
+      <li><div><h3>메뉴 누르기</h3><p>사본 상단 <b>[반편성] → ① 초기 설정</b>을 누릅니다.</p><p>[반편성]이 안 보이면 새로고침(F5)하고 잠시 기다리세요.</p></div><img src="images/auth-1-menu.jpg" alt="반편성 메뉴에서 ① 초기 설정 누르기" loading="lazy"></li>
+      <li><div><h3>승인 필요 → [확인]</h3><p>"스크립트를 실행하려면 사용자의 허가가 필요합니다" 창에서 <b>[확인]</b>을 누릅니다. 새 창이 열립니다.</p><p>계정을 고르라는 화면이 나오면 이 시트를 만든 <b>내 계정</b>을 누릅니다. 이미 로그인되어 있으면 이 화면은 건너뜁니다.</p></div><img src="images/auth-2-approval.jpg" alt="승인 필요 창에서 확인 누르기" loading="lazy"></li>
+      <li><div><h3>"인증하지 않은 앱" → 이동</h3><p>가장 당황스러운 화면이지만 정상입니다. Google의 별도 심사를 받지 않은 프로그램이라는 뜻일 뿐이고, 개발자 자리에는 <b>사본을 만든 내 이메일</b>이 표시됩니다.</p><p>분홍 상자 안의 밑줄 링크 <b>NextClass(안전하지 않음) 앱으로 이동</b>을 누릅니다. 파란 [안전한 환경으로 돌아가기]는 취소입니다.</p><p>링크가 보이지 않으면 왼쪽 아래 <b>고급</b>(또는 세부정보 보기)을 먼저 누르세요.</p></div><img class="narrow" src="images/auth-3-unverified.jpg" alt="Google에서 인증하지 않은 앱 화면" loading="lazy"></li>
+      <li><div><h3>권한 고르기 → 모두 선택</h3><p>"NextClass에서 Google 계정에 대한 액세스를 요청합니다" 화면에서 <b>모두 선택</b>에 체크합니다.</p><p>하나라도 빠지면 메뉴가 제대로 동작하지 않습니다.</p></div><img class="narrow" src="images/auth-4-consent-1.jpg" alt="권한 화면 위쪽, 모두 선택" loading="lazy"></li>
+      <li><div><h3>아래로 내려 [계속]</h3><p>화면을 끝까지 내려 <b>[계속]</b>을 누릅니다.</p>
+        <div class="scroll"><table><thead><tr><th>권한</th><th>쓰는 곳</th></tr></thead><tbody>
+        <tr><td>Drive 파일 보기</td><td>「친절한 통지표」를 쓸 때, 지정한 폴더의 통지표 엑셀을 읽습니다.</td></tr>
+        <tr><td>스프레드시트 수정</td><td>이 시트의 탭을 만들고 배정 결과를 적습니다.</td></tr>
+        <tr><td>웹 콘텐츠 표시</td><td>진행 창, 배정 조정 창, 관계 묶음 편집 창을 띄웁니다.</td></tr>
+        </tbody></table></div></div><img class="narrow" src="images/auth-5-consent-2.jpg" alt="권한 화면 아래쪽, 계속" loading="lazy"></li>
+      <li><div><h3>완료</h3><p>시트로 돌아오면 <b>① 초기 설정</b> 진행 창이 뜨고 6단계가 차례로 진행됩니다.</p><p>창이 보이지 않으면 [반편성] → ① 초기 설정을 한 번 더 누르세요. 다음부터는 묻지 않습니다.</p></div><img src="images/auth-6-done.jpg" alt="허용 후 ① 초기 설정 진행 창" loading="lazy"></li>
+    </ol>
+    <p class="calm">프로그램은 이 시트와 내가 지정한 통지표 폴더 안에서만 동작하며, 학생 정보를 외부로 보내지 않습니다. 허용한 권한은 <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener">Google 계정 → 서드 파티 앱</a>에서 언제든 끊을 수 있습니다. 학교 계정은 학교 설정에 따라 경고 없이 바로 권한 화면이 나오거나, 관리자 허용이 필요할 수 있습니다.</p>
+    </details>
     <p class="tip">처음이라면 [반편성] → 연습 > 가상 데이터로 시험해 보기 → ② 자동 반 배정 실행으로 전체 흐름을 먼저 연습하고, 연습 > 가상 데이터 지우기로 정리하세요.</p>
   </div>
 </section>
+
 
 <section class="band">
   <div class="wrap">
@@ -295,7 +342,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <h2>자주 묻는 질문</h2>
     <div class="faq">
       <details><summary>[반편성] 메뉴가 보이지 않아요</summary><p>시트를 새로고침(F5)하세요. 사본을 막 만든 경우 메뉴가 나타나기까지 몇 초 걸립니다.</p></details>
-      <details><summary>"Google에서 확인하지 않은 앱" 경고가 나와요</summary><p>내 사본에 들어 있는 스크립트를 처음 실행할 때 나오는 안내입니다. 고급 → (안전하지 않음)으로 이동 → 허용을 누르면 됩니다. 스크립트는 이 시트 안에서만 동작합니다.</p></details>
+      <details><summary>"Google에서 인증하지 않은 앱" 경고가 나와요</summary><p>내 사본에 들어 있는 스크립트를 처음 실행할 때 나오는 정상 안내입니다. NextClass(안전하지 않음) 앱으로 이동 → 모두 선택 → 계속을 누르면 됩니다. <a href="#auth">그림으로 따라 하기</a>. 스크립트는 이 시트 안에서만 동작합니다.</p></details>
       <details><summary>통지표가 없어도 되나요</summary><p>됩니다. 기본은 통지표 기능이 꺼져 있고, 성적 열과 통지표 메뉴도 숨겨져 있습니다. 학업성취는 담임이 상·중·하로 판단해 입력합니다. 이미 올린 통지표 자료는 되돌리기·지우기 > 통지표 자료 지우기로 처음 상태로 돌릴 수 있습니다.</p></details>
       <details><summary>통지표는 어떤 양식이어야 하나요</summary><p>([설정] ④ 친절한 통지표 사용을 "사용"으로 바꾼 학교만) 전북 「친절한 통지표」 엑셀 파일(.xlsx/.xlsm)을 그대로 올리면 됩니다. [기본정보] J8칸의 반 번호와 [학생명단] 3행부터의 번호·이름·국어·수학·영어 점수를 읽습니다. 다른 양식은 이 구조에 맞춰 옮겨 적어야 합니다.</p></details>
       <details><summary>일부 반 통지표만 먼저 올려도 되나요</summary><p>됩니다. 나중에 다른 반 파일만 올리면 앞서 올린 반과 합쳐 학년 전체 순위를 다시 계산합니다. 모든 반이 들어오기 전의 학업성취는 임시 값입니다.</p></details>
@@ -442,5 +489,18 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 })();
 </script>
 
+
+<script>
+(function () {
+  var box = document.getElementById('authBox'), btn = document.querySelector('.authbtn');
+  if (!box) return;
+  function sync() { if (btn) { btn.setAttribute('aria-expanded', box.open); btn.textContent = box.open ? '그림 접기 ↑' : '그림으로 따라 하기 ↓'; } }
+  function show() { box.open = true; sync(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  if (btn) btn.addEventListener('click', function () { if (box.open) { box.open = false; sync(); } else show(); });
+  box.addEventListener('toggle', sync);
+  document.querySelectorAll('a[href="#auth"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); show(); }); });
+  if (location.hash === '#auth') show();
+})();
+</script>
 </body>
 </html>
