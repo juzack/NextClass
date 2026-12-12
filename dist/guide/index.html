@@ -107,6 +107,20 @@ h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;color:var(--navy)}
 .sheetlist .in h3::after{content:"입력";font-size:12px;background:var(--input);color:var(--ink);border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:2px}
 .sheetlist .out h3::after{content:"자동 생성";font-size:12px;background:var(--sky);border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:2px}
 
+/* 실제 화면 */
+.shots{margin-top:26px}
+.shots [role=tablist]{display:flex;flex-wrap:wrap;gap:4px;border-bottom:3px solid var(--navy)}
+.shots [role=tab]{font:inherit;font-size:15px;font-weight:700;padding:8px 14px;border:0;border-radius:8px 8px 0 0;background:var(--sky);color:var(--ink);cursor:pointer;min-height:40px}
+.shots [role=tab].in{background:var(--input)}
+.shots [role=tab][aria-selected=true]{background:var(--navy);color:#fff}
+.shots [role=tab]:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.shot{margin:0;padding-top:16px}
+.shot figcaption{color:var(--mute);font-size:15px;margin-bottom:12px;max-width:80ch}
+.shot figcaption b{color:var(--ink)}
+.shot a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 6px 24px rgb(0 0 0 / .08)}
+.shot img{display:block;width:100%;height:auto}
+.shot .hint{font-size:13px;color:var(--mute);margin-top:8px}
+
 /* 메뉴 */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin-top:24px;font-size:15px}
@@ -227,7 +241,6 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <div class="wrap">
     <h2>시트 구성</h2>
     <p class="lead">노란색은 사람이 입력하는 곳, 하늘색은 프로그램이 다시 만드는 곳입니다. 자동 생성 탭에는 메모를 적지 마세요.</p>
-    <div class="tabs" aria-hidden="true"><span>사용안내</span><span class="in">설정</span><span class="in">학생명단</span><span>반별현황</span><span>새반명단</span><span>배정점검</span></div>
     <div class="sheetlist">
       <div class="out"><h3>사용안내</h3><p>메뉴 설명, 작업 순서, 조건의 강도.</p></div>
       <div class="in"><h3>설정</h3><p>반 수, 반당 인원, 균형 가중치, 성향·강점·지원필요점 목록, 친절한 통지표 사용 여부. 제목에 마우스를 올리면 설명이 보입니다.</p></div>
@@ -237,6 +250,15 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <div class="out"><h3>배정점검</h3><p>입력 오류, 조건 위반 목록, 균형 점수.</p></div>
     </div>
     <p class="lead" style="margin-top:18px">탭마다 고칠 곳과 볼 곳은 <a href="https://github.com/juzack/NextClass/blob/main/dist/docs/%EC%8B%9C%ED%8A%B8%EB%B3%84_%EC%82%AC%EC%9A%A9%EB%B2%95.md">시트별 사용법</a>에 자세히 있습니다.</p>
+    <div class="shots">
+      <h3 style="font-size:20px;margin-bottom:12px">실제 화면</h3>
+      <div role="tablist" aria-label="탭별 화면"><button type="button" role="tab" id="t-sheet-guide" aria-controls="shot" aria-selected="false" tabindex="-1" class="out" data-img="images/sheet-guide.jpg" data-cap="처음 읽는 안내. 탭 색의 뜻, 빠른 시작, [반편성] 메뉴 설명, 작업 순서가 있습니다.">사용안내</button><button type="button" role="tab" id="t-sheet-settings" aria-controls="shot" aria-selected="false" tabindex="-1" class="in" data-img="images/sheet-settings.jpg" data-cap="반 수, 성향·강점·지원필요점 목록, 체크박스 특성, 균형 가중치를 정합니다. 노란 칸만 고치고, 항목 이름에 마우스를 올리면 설명이 보입니다.">설정</button><button type="button" role="tab" id="t-sheet-roster" aria-controls="shot" aria-selected="false" tabindex="-1" class="in" data-img="images/sheet-roster.jpg" data-cap="담임이 자기 반 구역에 입력합니다. 성향·강점·지원필요점은 목록에서 여러 개를 칩으로 고르고, 특성은 체크합니다.">학생명단</button><button type="button" role="tab" id="t-class-status" aria-controls="shot" aria-selected="true" tabindex="0" class="out" data-img="images/class-status.jpg" data-cap="새 반마다 인원·남녀·학업성취·특성·성향이 얼마나 고른지 봅니다. 평균과 차이가 큰 칸은 붉게 칠해집니다.">반별현황</button><button type="button" role="tab" id="t-sheet-check" aria-controls="shot" aria-selected="false" tabindex="-1" class="out" data-img="images/sheet-check.jpg" data-cap="입력 오류와 반드시 지킬 조건의 위반을 모아 보여 줍니다. 문제가 없으면 "문제 없음 ✔"이 보입니다.">배정점검</button><button type="button" role="tab" id="t-sheet-newclass" aria-controls="shot" aria-selected="false" tabindex="-1" class="out" data-img="images/sheet-newclass.jpg" data-cap="새 반별 번호순 명단. 이전 학생ID·지원·특성이 함께 나와 새 담임에게 넘기기 좋습니다.">새반명단</button><button type="button" role="tab" id="t-adjust-dialog" aria-controls="shot" aria-selected="false" tabindex="-1" class="out" data-img="images/adjust-dialog.jpg" data-cap="학생 카드를 다른 반으로 끌어 옮기거나 맞바꾸며 협의합니다. 요약표와 위반 여부가 바로 다시 계산됩니다.">③ 배정 조정 창</button></div>
+      <figure class="shot" id="shot" role="tabpanel" aria-labelledby="t-class-status">
+        <figcaption><b>반별현황</b> · 새 반마다 인원·남녀·학업성취·특성·성향이 얼마나 고른지 봅니다. 평균과 차이가 큰 칸은 붉게 칠해집니다.</figcaption>
+        <a href="images/class-status.jpg" target="_blank" rel="noopener"><img src="images/class-status.jpg" alt="반별현황 탭 화면 (가상 데이터)" loading="lazy"></a>
+        <div class="hint">가상 학생 180명(6개 반)으로 만든 화면입니다. 그림을 누르면 크게 열립니다.</div>
+      </figure>
+    </div>
   </div>
 </section>
 
@@ -382,6 +404,30 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   messy();
   render();
 }
+</script>
+
+<script>
+(function () {
+  var list = document.querySelector('.shots [role=tablist]');
+  if (!list) return;
+  var tabs = [].slice.call(list.querySelectorAll('[role=tab]'));
+  var fig = document.getElementById('shot'), img = fig.querySelector('img'), link = fig.querySelector('a'), cap = fig.querySelector('figcaption');
+  function pick(t, focus) {
+    tabs.forEach(function (b) { var on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+    img.src = link.href = t.dataset.img;
+    img.alt = t.textContent + ' 탭 화면 (가상 데이터)';
+    cap.innerHTML = '<b>' + t.textContent + '</b> · ' + t.dataset.cap;
+    fig.setAttribute('aria-labelledby', t.id);
+    if (focus) t.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { pick(t); });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); }
+    });
+  });
+})();
 </script>
 </body>
 </html>
