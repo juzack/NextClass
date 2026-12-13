@@ -1,7 +1,7 @@
 # NextClass
 
 [![최신 버전](https://img.shields.io/github/v/release/juzack/NextClass?label=%EB%B2%84%EC%A0%84)](https://github.com/juzack/NextClass/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![안내 페이지](https://img.shields.io/badge/%EC%95%88%EB%82%B4%20%ED%8E%98%EC%9D%B4%EC%A7%80-GitHub%20Pages-222222?logo=github)](https://juzack.github.io/NextClass/)
 
 <b>진급 반편성 도우미</b>
@@ -175,7 +175,11 @@
 
 ## 라이선스
 
-MIT 라이선스입니다. 자유롭게 쓰고 고쳐서 다시 배포할 수 있으며, 저작권·라이선스 문구만 남겨 주세요. 자세한 내용은 [LICENSE](LICENSE).
+Apache License 2.0입니다. 자세한 내용은 [LICENSE](LICENSE)와 [NOTICE](NOTICE)에 있습니다.
+
+- 누구나 자유롭게 쓰고, 고치고, 다시 나눌 수 있습니다. 상업적 이용도 됩니다.
+- 다시 나눌 때는 LICENSE와 NOTICE를 함께 넣고, 고친 파일에는 고쳤다는 표시를 남겨 주세요. 내 사본을 고쳐 쓰기만 할 때는 지킬 것이 없습니다.
+- "NextClass"이라는 이름은 원본을 가리킬 때만 씁니다. 고친 판을 원본처럼 내놓지 말아 주세요.
 
 ## 오류 제보와 제안
 

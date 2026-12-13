@@ -2,6 +2,12 @@
 
 쓰던 시트를 새 버전으로 바꾸려면 확장 프로그램 → Apps Script에서 [`dist/apps-script/`](dist/apps-script/)의 파일을 다시 붙여넣은 뒤(새 파일이 생겼으면 같은 이름으로 추가) <b>① 초기 설정</b>을 누르세요. 입력한 학생 정보와 설정값은 그대로 남습니다.
 
+## v1.0.17 — 라이선스를 Apache 2.0으로
+
+- 라이선스를 Apache License 2.0으로 바꾸고, 저작권과 공식 저장소 주소를 적은 NOTICE 파일을 더함
+- README에 라이선스 요약(다시 나눌 때 LICENSE·NOTICE 함께, 고친 파일 표시, 이름은 원본을 가리킬 때만)을 넣음
+- 프로그램 변경 없음. 쓰던 사본은 그대로 쓰면 됩니다
+
 ## v1.0.16 — 공개 저장소 맨 위 정리
 
 - 공개 저장소에서 `.gitignore`를 뺌. 맨 위는 `.github`, `dist`, `work`, README, CHANGELOG, LICENSE만 남음(MoaFolio와 같음)
