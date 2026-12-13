@@ -4,7 +4,7 @@ name: 안내 페이지 배포
 on:
   push:
     branches: [main]
-    paths: ['dist/guide/**', 'dist/docs/images/**', '.github/workflows/pages.yml']
+    paths: ['dist/guide/**', 'dist/docs/images/**', 'dist/build-demo.js', 'work/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,8 @@ jobs:
       - uses: actions/configure-pages@v5
       # 안내 페이지의 화면 그림은 README와 같은 dist/docs/images를 함께 올린다(파일을 두 벌 두지 않음)
       - run: mkdir -p _site && cp -r dist/guide/. _site/ && cp -r dist/docs/images _site/images
+      # 체험판: 실제 프로그램(work/)을 그대로 붙인다. 프로그램을 고치면 체험판도 같은 코드로 다시 배포된다
+      - run: node dist/build-demo.js work _site/demo
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

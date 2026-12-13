@@ -35,6 +35,8 @@ h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;color:var(--navy)}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;font:700 16px "Noto Sans KR",sans-serif;text-decoration:none;border:2px solid transparent;cursor:pointer}
 .btn.main{background:var(--brick);color:#fff}
+.btn.try{background:#fff1b8;color:#1f3550;border-color:#fff1b8}
+.btn.try:hover{background:#ffe58a;border-color:#ffe58a}
 .btn.sub{background:transparent;color:#fff;border-color:#8fb3d9}
 .btn:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
 .facts{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:26px;color:#bcd2ea;font-size:14px}
@@ -177,6 +179,7 @@ details p{margin:8px 0 0;color:var(--mute)}
 #readme .cta{justify-content:center}
 #readme small{display:block;margin-top:28px;font-size:14px;color:#a9c3de}
 #readme small a{color:#d7e5f4}
+.demo-more{color:var(--navy);font-weight:700;white-space:nowrap}
 
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.steps,.sheetlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.steps li.wide{grid-column:auto}.why,.steps,.rules,.sheetlist,.plist{grid-template-columns:minmax(0,1fr)}.chip{width:28px;height:28px;font-size:12px}.classes{gap:6px}.cls{padding:8px}
@@ -194,6 +197,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <p>담임이 학생 특성과 관계를 입력하면, 꼭 지켜야 할 조건은 지키면서 성별·학업성취·특성이 고르게 섞인 새 반을 구글 시트가 자동으로 짜 줍니다.</p>
       <div class="cta">
         <a class="btn main" href="https://docs.google.com/spreadsheets/d/1nYnsg4j5DRVtyoqkfCe4c1dauG4gjwM8zRopIgnOUb0/copy">내 드라이브에 사본 만들기</a>
+        <a class="btn try" href="demo/">설치 없이 체험해 보기</a>
         <a class="btn sub" href="#steps">사용 순서 보기</a>
       </div>
       <div class="facts">
@@ -217,10 +221,10 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
         <span><i style="background:var(--boy)"></i>남학생</span>
         <span><i style="background:var(--girl)"></i>여학생</span>
         <span>글자 = 학업성취(상·중·하)</span>
-        <span><i style="background:#ffd76a"></i>요주의</span>
+        <span><i style="background:#ffd76a"></i>생활행동 지원필요</span>
         <span id="score" class="score"></span>
       </div>
-      <div class="key">가상 학생 18명으로 만든 시연입니다. 실제 도구는 수백 명과 더 많은 조건을 다룹니다.</div>
+      <div class="key">가상 학생 18명으로 만든 시연입니다. 실제 도구는 수백 명과 더 많은 조건을 다룹니다. <a class="demo-more" href="demo/">실제 프로그램을 시트 그대로 체험해 보기 →</a></div>
     </div>
   </div>
 </header>
@@ -363,6 +367,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <h2>지금 시작해 보세요</h2>
     <div class="cta">
       <a class="btn main" href="https://docs.google.com/spreadsheets/d/1nYnsg4j5DRVtyoqkfCe4c1dauG4gjwM8zRopIgnOUb0/copy">내 드라이브에 사본 만들기</a>
+      <a class="btn try" href="demo/">설치 없이 체험해 보기</a>
       <a class="btn sub" href="https://github.com/juzack/NextClass/blob/main/dist/docs/%EC%8B%9C%ED%8A%B8%EB%B3%84_%EC%82%AC%EC%9A%A9%EB%B2%95.md" target="_blank" rel="noopener">사용 설명서</a>
     </div>
     <small>NextClass · MIT 라이선스 · <a href="https://github.com/juzack/NextClass" target="_blank" rel="noopener">GitHub 저장소</a> · <a href="mailto:juzack@jbedu.kr">juzack@jbedu.kr</a></small>
@@ -385,7 +390,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   document.getElementById('menu').innerHTML = menu.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
 
-  // 가상 학생 18명: 성별, 학업성취, 요주의
+  // 가상 학생 18명: 성별, 학업성취, 생활행동 지원필요
   const S = [
     ['m','상',0],['m','중',1],['m','하',0],['m','상',0],['m','중',0],['m','하',1],['m','중',0],['m','상',0],['m','하',0],
     ['f','상',0],['f','중',0],['f','하',1],['f','상',0],['f','중',1],['f','하',0],['f','중',0],['f','상',0],['f','하',0]

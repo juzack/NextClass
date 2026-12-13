@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>NextClass 체험판 · 설치 없이 써 보기</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body><div class="trial"><a class="back" href="../">← 안내 페이지</a><span>체험판 · 가상 학생만 사용 · 이 탭에서만 동작하고 닫으면 사라집니다</span><a class="copy" href="https://docs.google.com/spreadsheets/d/1nYnsg4j5DRVtyoqkfCe4c1dauG4gjwM8zRopIgnOUb0/copy">내 드라이브에 사본 만들기</a></div>
+<div class="guide-hint" id="guide-hint"><span>처음이면 이 순서로 눌러 보세요: <b>반편성</b> → <b>🧪 연습 › 가상 데이터로 시험해 보기</b> → <b>② 자동 반 배정 실행</b> → <b>반별현황·배정점검</b> 탭 → <b>③ 배정 조정 창</b></span><span class="pc">PC 화면에서 보시길 권합니다.</span><button type="button" onclick="this.parentNode.remove()" aria-label="안내 닫기">×</button></div>
+<header><div class="sheet-icon">▦</div><div><div class="title">NextClass 반편성 <span>시트형 체험판</span></div><div class="menubar"><button id="menu-button">반편성 ▾</button><span>도움말은 사용안내 탭에서 확인하세요</span></div></div></header>
+<div class="toolbar"><span>↶</span><span>↷</span><span>│</span><span>100%</span><span>│</span><b>B</b><span>▾</span><span>☷</span><span class="hint">원본 NextClass 코드로 실행 · 브라우저 밖으로 전송하지 않음</span></div>
+<div class="formula"><span id="cell-address">A1</span><span>ƒx</span><span id="cell-value"></span></div>
+<main id="grid-scroll"><table id="grid"></table></main><footer><div class="tabs-label">☰</div><nav id="tabs"></nav></footer>
+<div id="menu-layer"></div><div id="toast" role="status"></div><div id="dialog-layer"></div>
+<script src="dialogs.js"></script><script src="mock.js"></script><script src="Core.js"></script><script src="Sheets.js"></script><script src="Relations.js"></script><script src="Adjust.js"></script><script src="Import.js"></script><script src="app.js"></script></body></html>
