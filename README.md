@@ -177,6 +177,6 @@
 
 MIT 라이선스입니다. 자유롭게 쓰고 고쳐서 다시 배포할 수 있으며, 저작권·라이선스 문구만 남겨 주세요. 자세한 내용은 [LICENSE](LICENSE).
 
-## 개발·기여
+## 오류 제보와 제안
 
-코드 구조, 테스트, 배포 절차는 [CONTRIBUTING.md](CONTRIBUTING.md)를 보세요. 오류 제보와 개선 제안은 [Issues](https://github.com/juzack/NextClass/issues)에 남겨 주세요.
+오류 제보와 개선 제안은 [Issues](https://github.com/juzack/NextClass/issues)에 남겨 주세요.
