@@ -1,6 +1,0 @@
-.clasprc.json
-.clasp.json
-!dist/apps-script/.clasp.json.example
-deploy/
-# 구글 시트 바로가기 파일(문서 ID·계정 이메일 포함, 내용 없음)
-*.gsheet
