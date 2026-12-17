@@ -280,14 +280,34 @@ function rbApplyScoreVisibility_(ss) {
   }
   var set = ss.getSheetByName(RB.SHEET.SETTINGS);
   if (set && set.getLastRow() > 0) {
-    var keys = set.getRange(1, 1, set.getLastRow(), 1).getDisplayValues();
-    keys.forEach(function (r, i) {
-      var key = String(r[0] || '').trim();
-      if (RB_SCORE_SETTING_KEYS.indexOf(key) < 0) return;
-      if (has) set.showRows(i + 1); else set.hideRows(i + 1);
-    });
+    var last = set.getLastRow();
+    var keys = set.getRange(1, 1, last, 1).getDisplayValues();
+    var side = set.getRange(1, 5, last, 7).getDisplayValues(); // E:K (② 목록·②-1 특성 표)
+    var plan = rbScoreRowsPlan_(keys, side, has);
+    plan.show.forEach(function (r) { set.showRows(r); });
+    plan.hide.forEach(function (r) { set.hideRows(r); });
   }
   return has;
+}
+
+/**
+ * [설정]에서 통지표 관련 줄을 숨기거나 보일 행 번호. 순수 함수.
+ * 행 숨기기는 행 전체에 걸리므로, 같은 행의 ② 특성 목록(E:G)이나 ②-1 체크박스 특성 표(I:K)에 무엇이 적혀
+ * 있으면 숨기지 않는다(숨기면 목록 항목·특성이 사라진 것처럼 보인다). keys: A열 값(1열),
+ * side: 같은 행의 E:K 값(몇 열이든 됨, 체크박스 FALSE는 빈 칸으로 봄), has: 통지표 사용 여부.
+ */
+function rbScoreRowsPlan_(keys, side, has) {
+  var out = { hide: [], show: [] };
+  (keys || []).forEach(function (r, i) {
+    var key = String(r[0] || '').trim();
+    if (RB_SCORE_SETTING_KEYS.indexOf(key) < 0) return;
+    var busy = ((side || [])[i] || []).some(function (v) {
+      var t = String(v === undefined || v === null ? '' : v).trim();
+      return t !== '' && t.toUpperCase() !== 'FALSE';
+    });
+    if (has || busy) out.show.push(i + 1); else out.hide.push(i + 1);
+  });
+  return out;
 }
 
 /*
@@ -792,14 +812,25 @@ function rbSettingsPlan_(abVals, listVals, flagVals) {
 }
 
 /**
- * ②-1 체크박스 특성 표(I10:K30, 21x3). 머리글이 있으면 사용자 표를 그대로 두고(이름 정리),
- * 없으면(예전 시트·새 시트) 기본 특성으로 만들되 예전 가중치 줄(요주의 8 등)의 값을 옮긴다.
+ * ②-1 체크박스 특성 표(I10:K30, 21x3). 머리글이나 특성 이름이 하나라도 있으면 사용자 표를 그대로 두고
+ * (이름 정리, 머리글은 다시 씀), 둘 다 없으면(예전 시트·새 시트) 기본 특성으로 만들되
+ * 예전 가중치 줄(요주의 8 등)의 값을 옮긴다.
  */
+function rbFlagTableHasUserRows_(flagVals) {
+  if (!flagVals) return false;
+  var head = flagVals[0] ? String(flagVals[0][0] === undefined || flagVals[0][0] === null ? '' : flagVals[0][0]).trim() : '';
+  if (head) return true;
+  for (var i = 1; i < flagVals.length; i++) {
+    var v = (flagVals[i] || [])[0];
+    if (String(v === undefined || v === null ? '' : v).trim()) return true;
+  }
+  return false;
+}
+
 function rbFlagTablePlan_(flagVals, abMap) {
   abMap = abMap || {};
   var out = [RB_SETTINGS_FLAG_HEAD.slice()];
-  var head = flagVals && flagVals[0] ? String(flagVals[0][0] === undefined || flagVals[0][0] === null ? '' : flagVals[0][0]).trim() : '';
-  if (head) {
+  if (rbFlagTableHasUserRows_(flagVals)) {
     for (var i = 1; i < 21; i++) {
       var r = flagVals[i] || [];
       var name = String(r[0] === undefined || r[0] === null ? '' : r[0]).trim();
@@ -834,9 +865,21 @@ function rbFlagsFromTable_(table) {
   return out;
 }
 
+/**
+ * 예전 배치(목록이 D10:F30)인지 E10으로 판단한다. 순수 함수.
+ * 새 배치: E10 = 첫 목록 머리글('성향 목록'). 예전 배치: E10 = 둘째 이후 목록 머리글('강점 목록' 등).
+ * D열은 새 배치의 여백이라 무엇이 적힐지 모르므로 보지 않는다(D10 값으로 판단하면 여백에 글자를 넣었을 때
+ * 열을 끼워 넣어 ②-1 표가 J:L로 밀리고, 표 전체가 기본 특성으로 덮어써졌다).
+ */
+function rbIsOldListLayout_(e10) {
+  var names = Object.keys(RB.DEFAULT_LISTS).concat(Object.keys(RB.LEGACY_LIST_NAMES));
+  var e = String(e10 === undefined || e10 === null ? '' : e10).trim();
+  return names.indexOf(e) >= 0 && e !== Object.keys(RB.DEFAULT_LISTS)[0];
+}
+
 function rbLayoutSettings_(sh) {
   // 예전 배치(목록이 D열부터)면 D열 앞에 빈 열을 끼워 목록을 E:G로 옮긴다
-  if (String(sh.getRange(10, 4).getValue() || '').trim() !== '') sh.insertColumnBefore(4);
+  if (rbIsOldListLayout_(sh.getRange(10, 5).getValue())) sh.insertColumnBefore(4);
   var last = Math.max(sh.getLastRow(), 30);
   var plan = rbSettingsPlan_(sh.getRange(1, 1, last, 2).getValues(), sh.getRange('E10:G30').getValues(),
     sh.getRange('I10:K30').getValues());
@@ -1069,7 +1112,7 @@ function rbReadFlags_(ss, abMap) {
   var settings = ss.getSheetByName(RB.SHEET.SETTINGS);
   var table = settings ? settings.getRange('I10:K30').getValues() : null;
   var flags;
-  if (table && String(table[0][0] || '').trim()) {
+  if (rbFlagTableHasUserRows_(table)) {
     flags = rbFlagsFromTable_(table);
   } else {
     var roster = ss.getSheetByName(RB.SHEET.ROSTER);
@@ -1140,7 +1183,11 @@ function rbSyncFlagColumns_(ss, flags, ui) {
   if (lost.length && ui) {
     var msg = '[설정] ②-1 표에서 빠진 체크박스 열을 학생명단에서 지웁니다.\n\n'
       + lost.map(function (n) { return '· ' + n + ': 체크된 학생 ' + checked[n] + '명 (기록이 지워짐)'; }).join('\n')
-      + '\n\n계속할까요? (이름만 바꾸려면 [아니요]를 누르고 표에서 같은 줄의 이름만 고치세요)';
+      + (plan.adds.length ? '\n\n새로 만드는 빈 열: ' + plan.adds.join(', ') : '')
+      + (plan.renames.length ? '\n이름만 바꾸는 열(체크 유지): ' + plan.renames.map(function (p) { return p[0] + '→' + p[1]; }).join(', ') : '')
+      + '\n\n계속할까요? (이름만 바꾸려면 [아니요]를 누르고 표에서 같은 줄의 이름만 고치세요.'
+      + (plan.adds.length ? ' 이름 바꾸기와 줄 지우기·추가를 한 번에 하면 어느 열의 새 이름인지 알 수 없어 따로 처리됩니다. 이름부터 바꾸고 ① 초기 설정을 누른 뒤, 지우기·추가를 하세요.' : '')
+      + ')';
     if (ui.alert('체크박스 열 지우기', msg, ui.ButtonSet.YES_NO) !== ui.Button.YES) {
       return { ok: false, msg: '체크박스 열을 지우지 않고 초기 설정을 멈췄습니다.' };
     }

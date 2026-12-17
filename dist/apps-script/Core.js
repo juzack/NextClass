@@ -686,7 +686,10 @@ function rbRosterHeaders_(flags) {
 /**
  * 학생명단의 체크박스 열(zone: 지원필요점 다음부터 이어진 특성 열)을 설정 목록(cur)에 맞추는 계획. 순수 함수.
  * - 예전 이름(요주의) → 새 이름은 이름 바꾸기(체크 유지)
- * - 같은 자리에서 이름만 바뀐 항목도 이름 바꾸기
+ * - 이름만 바뀐 항목도 이름 바꾸기: 남아 있는 이름을 기준점으로 삼아, 같은 기준점 뒤에서
+ *   빠진 열과 새 이름의 개수가 같을 때만 순서대로 짝짓는다. 개수가 다르면(이름 바꾸기와 줄 삭제·추가를
+ *   한 번에 한 경우) 어느 열이 어느 이름인지 알 수 없으므로 짝짓지 않고 삭제·추가로 둔다
+ *   (체크된 열을 지울 때는 ① 초기 설정이 확인을 받는다). 엉뚱한 열에 체크가 옮겨 가는 것보다 안전하다.
  * - 나머지: 목록에서 빠진 열은 삭제, 새 항목은 추가
  */
 function rbFlagColumnPlan_(zone, cur) {
@@ -700,13 +703,28 @@ function rbFlagColumnPlan_(zone, cur) {
   });
   var removed = zone.filter(function (z) { return cur.indexOf(z) < 0 && !renamedFrom[z]; });
   var added = cur.filter(function (c) { return zone.indexOf(c) < 0 && !renamedTo[c]; });
-  removed.slice().forEach(function (z) {
-    var pos = zone.indexOf(z), to = cur[pos];
-    if (to !== undefined && added.indexOf(to) >= 0) {
-      renames.push([z, to]);
+  // 바로 앞의 '남아 있는 이름'(없으면 맨 앞)으로 묶는다
+  // (예전 이름으로 바꾼 열은 새 이름을 기준점 이름으로 쓴다)
+  function groupOf(list, keepOf, anchorName) {
+    var groups = {}, anchor = '';
+    list.forEach(function (name) {
+      if (keepOf(name)) { anchor = '=' + anchorName(name); return; }
+      (groups[anchor] = groups[anchor] || []).push(name);
+    });
+    return groups;
+  }
+  var gone = groupOf(zone, function (z) { return removed.indexOf(z) < 0; },
+    function (z) { return renamedFrom[z] ? RB.LEGACY_FLAG_NAMES[z] : z; });
+  var fresh = groupOf(cur, function (c) { return added.indexOf(c) < 0; }, function (c) { return c; });
+  Object.keys(gone).forEach(function (key) {
+    var from = gone[key].filter(function (z) { return removed.indexOf(z) >= 0; });
+    var to = (fresh[key] || []).filter(function (c) { return added.indexOf(c) >= 0; });
+    if (!from.length || from.length !== to.length) return;
+    from.forEach(function (z, i) {
+      renames.push([z, to[i]]);
       removed.splice(removed.indexOf(z), 1);
-      added.splice(added.indexOf(to), 1);
-    }
+      added.splice(added.indexOf(to[i]), 1);
+    });
   });
   return { renames: renames, removes: removed, adds: added };
 }
